@@ -1,0 +1,1 @@
+先在 SQL Editor 執行 docs/live-v2-upgrade.sql，再合併 modules 到原網站並 Push。保留 config/live-config.js。建立新場次選一人一機＋團體，預設四組。學生用手機或無痕視窗，個人識別碼不可重複。團體平均包含已加入但尚未完成者；未加入者不計入，正式評量前須核對名單。舊場次不轉換。尚未實際連線測試。
