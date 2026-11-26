@@ -1079,12 +1079,7 @@ function erReset(){
   erRenderDots();erRenderRanks();
 }
 
-function startEscape(){
-  // From lobby settings, go to escape room with unit pre-selected
-  showSc('s-escape');
-  document.getElementById('er-unit-sel').value=String(G.unit);
-  erRenderRanks();
-  erRenderDots();
+function startEscape(){ location.href="escape-room/index.html?unit="+(G.unit+1);
 }
 
 // ═══════════════════════════════════════════════
