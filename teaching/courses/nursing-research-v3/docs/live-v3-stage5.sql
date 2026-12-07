@@ -1,0 +1,12 @@
+begin;
+create table if not exists public.nr_pdca(class_id uuid primary key references public.nr_classes(id), plan text not null default '', do_text text not null default '', check_text text not null default '', act text not null default '', updated_at timestamptz not null default now());
+alter table public.nr_pdca enable row level security;
+drop policy if exists nr_pdca_owner on public.nr_pdca;
+create policy nr_pdca_owner on public.nr_pdca for all to authenticated using(public.nr_is_teacher() and exists(select 1 from public.nr_classes c where c.id=class_id and c.owner=auth.uid())) with check(public.nr_is_teacher() and exists(select 1 from public.nr_classes c where c.id=class_id and c.owner=auth.uid()));
+revoke all on public.nr_pdca from anon,authenticated;
+grant select,insert,update on public.nr_pdca to authenticated;
+create or replace function public.nr_report_rooms(k uuid) returns table(code text,unit int,official boolean,state text,mode text,team_count int,created timestamptz) language sql security definer set search_path='' as $$ select r.code,r.unit,r.official,r.state,r.mode,r.team_count,r.created from public.nr_live_rooms r where r.class_id=k and r.owner=auth.uid() and public.nr_is_teacher() order by r.created $$;
+revoke all on function public.nr_report_rooms(uuid) from public,anon;
+grant execute on function public.nr_report_rooms(uuid) to authenticated;
+commit;
+notify pgrst,'reload schema';
