@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASE 05｜生命末期的拔河｜Starbase Nightingale</title>
+    <style>
+        /* --- 全域設定 --- */
+        :root {
+            --bg-color: #1a1a1a;
+            --left-bg: #ffffff;
+            --right-bg: #2c3e50;
+            --text-main: #2c3e50;
+            --text-light: #ffffff;
+            --highlight: #27ae60; /* 綠色象徵生命與善終 */
+            --btn-blue: #16a085;
+            --nurse-bg: #d4efdf;
+            --npc-bg: #f2f3f4;
+            --jit-color: #d35400;
+        }
+
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: var(--bg-color); margin: 0; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; -webkit-font-smoothing: antialiased; }
+        
+        #stage-container { width: 100vw; height: 100vh; background-color: #fff; display: flex; flex-direction: row; position: relative; }
+        #story-panel { width: 60%; background-color: var(--left-bg); display: flex; flex-direction: column; padding: 20px; border-right: 5px solid #bdc3c7; position: relative; }
+        #mood-badge { position: absolute; top: 20px; left: 20px; background-color: #7f8c8d; color: white; padding: 10px 30px; border-radius: 50px; font-size: 1.5rem; font-weight: bold; z-index: 5; }
+        
+        #vocab-btn { position: absolute; top: 20px; right: 20px; background-color: var(--highlight); color: #fff; border: 3px solid #fff; padding: 10px 20px; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer; z-index: 100; box-shadow: 0 4px 5px rgba(0,0,0,0.3); transition: transform 0.2s; }
+        #vocab-btn:hover { transform: scale(1.05); }
+
+        #dialogue-box { flex: 1; overflow-y: auto; padding: 80px 20px 20px 20px; display: flex; flex-direction: column; gap: 25px; scroll-behavior: smooth; }
+        .msg { max-width: 90%; padding: 25px 35px; border-radius: 20px; font-size: 2rem; line-height: 1.6; animation: fadeIn 0.5s ease; position: relative; }
+        .msg-npc { align-self: flex-start; background-color: var(--npc-bg); border-left: 10px solid #7f8c8d; color: var(--text-main); }
+        .msg-player { align-self: flex-end; background-color: var(--nurse-bg); border-right: 10px solid #27ae60; color: #0e6655; }
+        .msg strong { display: block; font-size: 1.6rem; margin-bottom: 10px; opacity: 0.8; }
+        
+        .jit-term { color: var(--text-main); background-color: rgba(243, 156, 18, 0.25); border-bottom: 2px solid #d35400; padding: 2px 5px; border-radius: 4px; cursor: help; transition: all 0.2s; display: inline-block; font-weight: bold; }
+        .jit-term:hover { background-color: rgba(243, 156, 18, 0.5); color: #000; }
+
+        #global-tooltip { position: fixed; display: none; background-color: #34495e; color: #fff; padding: 20px; border-radius: 12px; max-width: 350px; font-size: 1.4rem; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999; border: 2px solid #fff; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+        #global-tooltip strong { display: block; color: #f1c40f; font-size: 1.6rem; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 5px; }
+
+        #analysis-panel { width: 40%; background-color: var(--right-bg); color: var(--text-light); display: flex; flex-direction: column; padding: 30px; overflow-y: auto; }
+        .section-box { margin-bottom: 25px; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; border-left: 6px solid var(--highlight); flex-shrink: 0; }
+        .section-title { font-size: 1.4rem; color: var(--highlight); font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
+        .section-content { font-size: 1.5rem; line-height: 1.6; color: #fff; }
+        .ui-hint { text-align: center; color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; flex-shrink: 0; }
+        #controls-area { margin-top: auto; display: flex; flex-direction: column; gap: 20px; padding-bottom: 50px; flex-shrink: 0; }
+        .btn { background-color: var(--btn-blue); color: white; border: 2px solid rgba(255,255,255,0.2); padding: 25px; font-size: 1.8rem; border-radius: 15px; cursor: pointer; text-align: left; }
+        .btn:hover { background-color: #117a65; transform: translateY(-2px); }
+        #feedback-box { display: none; background: #27ae60; color: white; padding: 20px; border-radius: 10px; font-size: 1.6rem; margin-top: 20px; margin-bottom: 20px; text-align: center; border: 3px solid white; flex-shrink: 0; }
+        
+        #vocab-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; }
+        #vocab-content { background-color: #fff; width: 80%; max-width: 900px; max-height: 85vh; overflow-y: auto; border-radius: 20px; padding: 40px; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        #vocab-content h2 { color: #2c3e50; border-bottom: 3px solid var(--highlight); padding-bottom: 10px; }
+        .vocab-item { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .vocab-term { font-size: 1.8rem; font-weight: bold; color: #2980b9; margin-bottom: 5px; }
+        .vocab-def { font-size: 1.5rem; color: #555; line-height: 1.6; }
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 3rem; color: #999; cursor: pointer; line-height: 1; }
+
+        @media (max-width: 1024px) or (orientation: portrait) {
+            body { overflow-y: auto; height: auto; }
+            #stage-container { flex-direction: column; height: auto; width: 100%; }
+            #story-panel { width: 100%; height: 50vh; border-right: none; border-bottom: 5px solid #bdc3c7; }
+            #analysis-panel { width: 100%; min-height: 50vh; padding: 20px; padding-bottom: 80px; }
+            .msg { font-size: 1.3rem; padding: 15px; } .btn { font-size: 1.4rem; padding: 15px; }
+            #global-tooltip { max-width: 80%; font-size: 1.2rem; bottom: 20px !important; top: auto !important; left: 50% !important; transform: translateX(-50%); }
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+<link rel="stylesheet" href="assets/case-ui.css">
+</head>
+<body>
+<header id="case-toolbar">
+<a id="back-index" class="secondary-action" href="index.html">← 夜鶯星基地</a><div class="toolbar-title"><small>CASE 05</small>生命末期的拔河</div>
+<button class="secondary-action" id="back-intro" hidden>回導入</button><button class="secondary-action" id="vocab-open">JIT 知識速查</button><button class="secondary-action" id="fullscreen-btn">全螢幕</button>
+</header>
+<section id="case-intro" aria-labelledby="case-title"><div class="intro-shell">
+<div class="intro-main"><div class="intro-copy"><p class="case-eyebrow">STARBASE NIGHTINGALE ／ CASE 05　·　病房｜生命末期照護</p><h1 id="case-title">生命末期的拔河</h1><h2>病人意願、家屬情感與善終</h2><p class="hook">病人曾經表達自己的醫療意願，家屬此刻卻希望全力急救，護理師如何面對？</p><p class="intro-desc">88歲陳爺爺意識不清，病歷中有預立醫療決定與 DNR 註記；兒子難以接受可能失去父親。您將在案例中思考病人意願、醫療負擔與溝通。</p><div class="intro-actions"><button id="start-case" class="primary-action">開始案例 →</button></div></div>
+<div><div class="media-frame"><img id="intro-image" alt="生命末期的拔河 AI情境示意" hidden><video id="intro-video" controls playsinline preload="metadata" hidden></video><div id="intro-fallback" class="media-fallback"><span>情境導讀</span><strong>病人曾經表達自己的醫療意願，家屬此刻卻希望全力急救，護理師如何面對？</strong></div></div><p id="intro-caption" class="media-caption"></p></div></div>
+<div class="intro-track"><div><span>SEGMENT 01</span><strong>倫理敏感度</strong></div><div><span>SEGMENT 02</span><strong>倫理推理</strong></div><div><span>SEGMENT 03</span><strong>專業行動</strong></div><div><span>SEGMENT 04</span><strong>反思與評值</strong></div></div>
+<div class="intro-foot">教學情境示意，保留原案例分支與 JIT 知識庫。臨床處置仍須依實際評估、法規與機構流程。</div></div></section>
+
+
+<div id="global-tooltip"></div>
+
+<div id="vocab-modal">
+    <div id="vocab-content">
+        <span class="close-btn" onclick="toggleVocab()">×</span>
+        <h2>📖 專業詞彙速查 (Quick Learning)</h2>
+        
+        <div class="vocab-item">
+            <div class="vocab-term">1. AD (預立醫療決定)</div>
+            <div class="vocab-def">
+                Advance Decision。依據《病人自主權利法》，民眾在意識清醒時，以書面預先決定未來若處於特定五大臨床條件（如末期、永久植物人）時，希望接受或拒絕的醫療措施（如維持生命治療）。<br>
+                須經 <strong>ACP (預立醫療照護諮商)</strong> 並完成見證、註記才生效。
+            </div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">2. ACP (預立醫療照護諮商)</div>
+            <div class="vocab-def">Advance Care Planning。意願人與醫療團隊、親屬共同討論、理解並達成共識的溝通過程。</div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">3. DNR (不施行心肺復甦術)</div>
+            <div class="vocab-def">Do Not Resuscitate。當病人臨終、瀕死或無生命徵象時，不給予氣管內插管、心臟電擊、壓胸按摩等急救措施。</div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">4. AAD (自動出院)</div>
+            <div class="vocab-def">Against Advice Discharge。病人或家屬違背醫療建議，堅持辦理出院。</div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">5. 醫療糾紛 (Medical Dispute)</div>
+            <div class="vocab-def">病人或家屬對醫療過程或結果不滿，與醫療機構發生爭議。</div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">6. 醫療適應症 (Medical Indications)</div>
+            <div class="vocab-def">Jonsen 四象限之一。指醫療處置在生理學上的必要性與有效性（如：CPR 能否恢復心跳）。</div>
+        </div>
+        <div class="vocab-item">
+            <div class="vocab-term">7. 道德殘餘 (Moral Residue)</div>
+            <div class="vocab-def">即使做了正確的倫理決策，護理人員仍因無法完全滿足各方期待（如無法救活病人），而長期殘留的內疚或無力感。</div>
+        </div>
+    </div>
+</div>
+
+<div id="stage-container" hidden>
+    <button id="vocab-btn" onclick="toggleVocab()">📖 知識速查</button>
+    <div id="story-panel">
+        <div class="phase-header"><div id="mood-badge">Segment 1</div><div id="phase-track" aria-label="四段學習進度"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
+<div id="scene-media-panel"><div class="scene-image-wrap"><div id="scene-image-frame" class="media-frame is-empty"><img id="scene-image" alt="本段臨床情境示意" hidden></div></div><div class="scene-tools"><p id="scene-caption" class="media-caption"></p><div><button id="observe-btn" class="secondary-action">觀察提示</button> <button id="zoom-btn" class="secondary-action" hidden>放大情境圖</button></div></div><p id="scene-observation" hidden></p></div>
+        <div id="dialogue-box"></div>
+    </div>
+    <div id="analysis-panel">
+        <div class="ui-hint">💡 提示：點擊 <span class="jit-term" data-def="JIT: Just-in-Time Learning">橘色螢光字</span> 可即時查看定義</div>
+        <div class="section-box"><div class="section-title">🎯 Objectives</div><div class="section-content" id="obj-text"></div></div>
+        <div class="section-box"><div class="section-title">❓ Question</div><div class="section-content" id="question-text"></div></div>
+        <div class="section-box"><div class="section-title">📝 Task</div><div class="section-content" id="task-text"></div></div>
+        <div id="feedback-box"></div>
+ <section id="reflection-panel" hidden><h3>我的倫理反思</h3><p>用自己的話記錄，不必填寫真實病人資料。資料不會上傳，請自行複製或下載保存。</p>
+ <label for="reflect-1">我觀察到的倫理衝突</label><textarea id="reflect-1" rows="2" placeholder="我觀察到……"></textarea>
+ <label for="reflect-2">我的判斷依據</label><textarea id="reflect-2" rows="2" placeholder="我的理由是……"></textarea>
+ <label for="reflect-3">我的專業回應與改進</label><textarea id="reflect-3" rows="2" placeholder="如果再次遇到，我會……"></textarea>
+ <div class="reflection-actions"><button class="secondary-action" id="copy-reflection">複製反思</button><button class="secondary-action" id="export-reflection">下載文字檔</button></div><textarea id="reflection-export-text" hidden aria-label="完整反思文字"></textarea><small id="reflection-status" role="status"></small></section>
+ <div id="controls-area"></div>
+    </div>
+</div>
+
+
+<div id="image-modal" hidden role="dialog" aria-label="放大情境圖"><button id="close-image" class="secondary-action">關閉 ✕</button><img id="large-image" alt="放大臨床情境圖"></div>
+<script>
+    const chatBox = document.getElementById('dialogue-box'); const controls = document.getElementById('controls-area'); const moodBadge = document.getElementById('mood-badge'); const objText = document.getElementById('obj-text'); const qText = document.getElementById('question-text'); const taskText = document.getElementById('task-text'); const feedbackBox = document.getElementById('feedback-box'); const vocabModal = document.getElementById('vocab-modal'); const tooltip = document.getElementById('global-tooltip');
+    function toggleVocab() { vocabModal.style.display = vocabModal.style.display === 'flex' ? 'none' : 'flex'; }
+    function enableJIT() { const terms = document.querySelectorAll('.jit-term'); terms.forEach(term => { term.addEventListener('mouseenter', (e) => showTooltip(e, term)); term.addEventListener('mousemove', (e) => moveTooltip(e)); term.addEventListener('mouseleave', hideTooltip); term.addEventListener('click', (e) => showTooltip(e, term)); }); }
+    function showTooltip(e, term) { const def = term.getAttribute('data-def'); const title = term.innerText; tooltip.innerHTML = `<strong>${title}</strong>${def}`; tooltip.style.display = 'block'; requestAnimationFrame(() => { tooltip.style.opacity = '1'; moveTooltip(e); }); }
+    function moveTooltip(e) { const w = window.innerWidth; const h = window.innerHeight; let x = e.clientX + 15; let y = e.clientY + 15; if (x + 300 > w) x = e.clientX - 320; if (y + 150 > h) y = e.clientY - 160; if(w > 1024) { tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; } }
+    function hideTooltip() { tooltip.style.opacity = '0'; setTimeout(() => { tooltip.style.display = 'none'; }, 200); }
+
+    const scenes = {
+        start: { 
+            segment: "Segment 1: 倫理敏感度", 
+            objectives: "辨識法律與親情的衝突", 
+            questions: "當病人有 AD，但家屬要求急救，該聽誰的？", 
+            tasks: "請分析：倫理衝突的核心是什麼？", 
+            messages: [
+                { role: "system", text: "【情境】88歲陳爺爺<span class='jit-term' data-def='Multiple Organ Failure：兩個或以上器官系統功能衰竭。'>多重器官衰竭</span>，意識不清。病歷註記已簽署 <span class='jit-term' data-def='AD (Advance Decision)：預立醫療決定。病人清醒時書面預立的意願。'>AD</span> 與 <span class='jit-term' data-def='DNR (Do Not Resuscitate)：不施行心肺復甦術。'>DNR</span>。" }, 
+                { role: "npc", name: "陳先生 (兒子)", text: "爸！你不能走！護理師，快點插管！我有錢，救到底！" },
+                { role: "player", text: "（爺爺已完成 <span class='jit-term' data-def='ACP (Advance Care Planning)：預立醫療照護諮商。'>ACP</span> 並註記，但兒子現在情緒失控...）" }
+            ], 
+            choices: [
+                { text: "A. 順從家屬：避免<span class='jit-term' data-def='Medical Dispute：病人/家屬對醫療過程不滿而產生的爭議。'>醫療糾紛</span>，先急救。", next: "wrong_s1" }, 
+                { text: "B. 堅持倫理：辨識這是<span class='jit-term' data-def='Autonomy (自主原則)：尊重病人自我決定的權利。'>病人自主</span>與<span class='jit-term' data-def='家屬的不捨與罪惡感，常表現為要求過度醫療。'>家屬情緒</span>的衝突。", next: "correct_s1" }
+            ] 
+        },
+        wrong_s1: { feedback: "⚠️ 提示：病人已簽署具法律效力的 AD/DNR。若因家屬壓力而插管，違反 Autonomy (自主原則)，也可能構成對病人的傷害(無效醫療)。", repeat_scene: "start" },
+        correct_s1: { feedback: "🎉 正確！核心在於「病人過往意願 (AD)」與「家屬當下情緒」的不一致。", next_scene: "seg2_intro" },
+        
+        seg2_intro: { 
+            segment: "Segment 2: 倫理推理", 
+            objectives: "評估醫療無效性", 
+            questions: "插管是救命還是折磨？", 
+            tasks: "請權衡「<span class='jit-term' data-def='Medical Indications：醫療處置的必要性與有效性。'>醫療適應症</span>」與「<span class='jit-term' data-def='Non-maleficence (不傷害原則)：不造成病人身心傷害。'>不傷害原則</span>」。", 
+            messages: [
+                { role: "system", text: "【演變】陳先生抓住您的手：「我不能不孝！一定要救！」" }, 
+                { role: "player", text: "（爺爺狀況極差，CPR 會壓斷肋骨，且無法逆轉死亡...）" }
+            ], 
+            choices: [
+                { text: "A. 判定為<span class='jit-term' data-def='Medical Futility (無效醫療)：治療無法達成生理目標，只會延長死亡過程。'>無效醫療</span>：插管違反 Non-maleficence (不傷害原則)。", next: "correct_s2" }, 
+                { text: "B. 判定為 <span class='jit-term' data-def='Beneficence (行善原則)：採取對病人有益的行動。'>行善原則</span>：有一線希望就要做，這是尊重生命。", next: "wrong_s2" }
+            ] 
+        },
+        wrong_s2: { feedback: "⚠️ 鷹架：Beneficence (行善) 不等於做所有處置。若處置只會增加痛苦而無治癒希望，那就是 Maleficence (傷害)。善終也是行善。", repeat_scene: "seg2_intro" },
+        correct_s2: { feedback: "🎉 推理正確！基於 Non-maleficence (不傷害) 與 Autonomy (自主)，不應執行無效且違背意願的急救。", next_scene: "seg3_intro" },
+        
+        seg3_intro: { 
+            segment: "Segment 3: 專業行動", 
+            objectives: "執行善終溝通", 
+            questions: "如何讓家屬放手而不內疚？", 
+            tasks: "選擇能轉化焦慮並保證「<span class='jit-term' data-def='Non-abandonment (不離棄)：承諾提供舒適護理與陪伴。'>不離棄</span>」的策略。", 
+            messages: [
+                { role: "player", text: "（我必須讓他知道，不急救是為了讓爸爸舒服地走...）" }
+            ], 
+            choices: [
+                { text: "A. 【防衛回應】先生，我們有法律文件，你要求違法，請冷靜。", next: "action_bad" }, 
+                { text: "B. 【同理回應】我知道您很愛爸爸。但爸爸簽 DNR 是希望不痛、不插管。我們會陪著他，讓他舒服離開，這是最大的孝順。", next: "action_good" }
+            ] 
+        },
+        action_bad: { 
+            segment: "Segment 3: 結果", objectives: "反思", questions: "為何家屬更生氣？", tasks: "檢討：用法律壓人，會讓充滿罪惡感的家屬覺得被指責。", 
+            messages: [
+                { role: "npc", name: "陳先生", text: "你們就是想省錢！我要告你們見死不救！" }, 
+                { role: "system", text: "❌ 結果：醫病對立，病人可能被迫插管。" }
+            ], 
+            choices: [{ text: "再試一次", next: "seg3_intro" }] 
+        },
+        action_good: { 
+            segment: "Segment 3: 成功", objectives: "確認善終", questions: "家屬接受了嗎？", tasks: "確認家屬情緒轉化。", 
+            messages: [
+                { role: "npc", name: "陳先生", text: "(流淚) ...真的不會痛嗎？...那我不插了。" }, 
+                { role: "system", text: "✨ 成功：您守護了病人的<span class='jit-term' data-def='Good Death (善終)：身心安適，依意願尊嚴離世。'>善終</span>權益。" }
+            ], 
+            choices: [{ text: "進入反思階段", next: "seg4_intro" }] 
+        },
+        
+        seg4_intro: { 
+            segment: "Segment 4: 反思與評值", objectives: "探索生命意義", questions: "什麼是好的護理？", tasks: "請反思：在這個案例中，護理師發揮了什麼價值？", 
+            messages: [
+                { role: "player", text: "（看著爺爺安詳的面容，與平靜下來的陳先生...）" }
+            ], 
+            choices: [
+                { text: "A. 技術價值：我準確評估了器官衰竭的指標。", next: "reflect_tech" }, 
+                { text: "B. 人文價值：我成為了死者與生者之間的橋樑。", next: "reflect_human" }
+            ] 
+        },
+        reflect_tech: { feedback: "⚠️ 技術很重要，但在臨終關懷中，您的溝通與陪伴（人文價值）才是解開家屬心結的關鍵。", next_scene: "start", restart: true },
+        reflect_human: { feedback: "🌟 正確！護理不僅是治病，更是「護人」。您化解了<span class='jit-term' data-def='Moral Residue (道德殘餘)：即使決策正確，仍可能殘留的心理不適。需透過反思轉化。'>道德殘餘</span>，展現了核心價值。", next_scene: "start", restart: true }
+    };
+
+    let renderEpoch=0;
+function renderScene(sceneId) { const epoch=++renderEpoch; 
+        const scene = scenes[sceneId]; 
+        if (scene.feedback) { 
+            feedbackBox.style.display = 'block'; feedbackBox.style.backgroundColor = scene.next_scene ? '#27ae60' : '#e67e22'; feedbackBox.innerHTML = scene.feedback; 
+            controls.innerHTML = ''; 
+            const btn = document.createElement('button'); btn.className = 'btn'; btn.innerText = scene.restart ? "重新開始 ↻" : (scene.repeat_scene ? "🔙 返回重選" : "下一階段 ➔"); 
+            btn.onclick = () => { feedbackBox.style.display = 'none'; renderScene(scene.next_scene || scene.repeat_scene); }; 
+            controls.appendChild(btn); return; 
+        } 
+        moodBadge.innerText = scene.segment; objText.innerHTML = scene.objectives; qText.innerHTML = scene.questions; taskText.innerHTML = scene.tasks; 
+        controls.innerHTML = ''; chatBox.innerHTML = ''; 
+        let delay = 0; 
+        scene.messages.forEach((msg, index) => { 
+            setTimeout(() => { 
+                if(epoch!==renderEpoch)return;const div = document.createElement('div'); div.className = msg.role === 'system' ? 'msg msg-player' : (msg.role === 'npc' ? 'msg msg-npc' : 'msg msg-player'); 
+                if(msg.role === 'system') { div.style.backgroundColor = '#fff3cd'; div.style.color = '#856404'; div.style.border = 'none'; } 
+                div.innerHTML = (msg.role === 'npc' ? `<strong>${msg.name}</strong>` : '') + msg.text; 
+                chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight; 
+                enableJIT(); 
+                if (index === scene.messages.length - 1) { 
+                    scene.choices.forEach(c => { 
+                        const btn = document.createElement('button'); btn.className = 'btn'; btn.innerHTML = c.text; 
+                        btn.onclick = () => renderScene(c.next); controls.appendChild(btn); 
+                    }); 
+                    setTimeout(enableJIT, 100); 
+                } 
+            }, delay); delay += 800; 
+        }); 
+    }
+// 補充反思階段（只新增導航及反思，不覆寫原本判斷題與回饋內容）
+if (!scenes.seg4_intro) {
+ scenes.action_good.choices=[{text:"進入反思與評值 ➔",next:"seg4_intro"}];
+ scenes.seg4_intro={segment:"Segment 4: 反思與評值",objectives:"學習遷移與倫理反思",questions:"回顧本案例，你的判斷是否改變？",tasks:"用自己的話記錄觀察到的倫理衝突、判斷理由與可行的專業回應。",messages:[{role:"system",text:"【反思】請回到你的第一個選擇，想想新資訊如何改變你的判斷。這段反思沒有唯一答案。"}],choices:[{text:"完成案例",next:"case_complete"},{text:"重新開始",next:"start"}]};
+}
+scenes.case_complete={segment:"Segment 4: 反思與評值",objectives:"完成案例",questions:"你能說明自己的選擇與理由嗎？",tasks:"可將右側反思文字下載或複製至課程作業區。",messages:[{role:"system",text:"已完成此案例的互動練習。請保留你的反思，並與同學討論。"}],choices:[{text:"重新開始案例",next:"start"}]};
+for(const choice of scenes.seg4_intro.choices||[]){if(choice.text.includes('完成案例'))choice.next='case_complete'}
+for(const key of ['reflect_tech','reflect_human'])if(scenes[key]){scenes[key].next_scene='case_complete';scenes[key].restart=false}
+
+</script>
+<script>const CASE_CONFIG={"n":5,"title":"生命末期的拔河","assetBase":"assets/case-05","video":false,"observations":["觀察病人狀態、家屬情緒及護理師的處境。","哪些照護需求、病人意願與家屬感受需要釐清？","請觀察傾聽、同理、溝通及陪伴的表情。","回顧護士如何在照顧病人時支持家屬。"],"coverCaption":"本次生成 AI 情境圖（示意），非實際病人照片。"};</script>
+<script src="assets/case-ui.js"></script>
+</body>
+</html>

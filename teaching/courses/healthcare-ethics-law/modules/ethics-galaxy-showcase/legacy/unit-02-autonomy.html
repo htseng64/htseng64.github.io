@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 2: 自主星 - 倫理決策實戰 (V23.0)</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        /* --- 1. 核心樣式 --- */
+        body { 
+            margin: 0; overflow: hidden; 
+            font-family: "Microsoft JhengHei", sans-serif; color: #f8fafc; 
+            background: linear-gradient(-45deg, #020617, #0f172a, #1e293b, #000000);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 主容器 */
+        #game-wrapper {
+            position: relative; z-index: 10; width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+        #main-card {
+            width: 95%; max-width: 1000px; height: 90vh;
+            background: rgba(15, 23, 42, 0.95); 
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* 頂部導航 */
+        #top-bar {
+            padding: 15px 30px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.4);
+        }
+        .progress-dots { display: flex; gap: 8px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; transition: 0.3s; }
+        .dot.active { background: #facc15; box-shadow: 0 0 10px #facc15; transform: scale(1.3); }
+        .dot.done { background: #34d399; }
+
+        /* 內容區 */
+        #content-area { flex: 1; padding: 40px; overflow-y: auto; scroll-behavior: smooth; }
+
+        /* --- V23.0 視覺預留區修正 --- */
+        .visual-box {
+            width: 100%; 
+            aspect-ratio: 16/9; /* 固定比例，確保圖片不變形 */
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px dashed #475569; border-radius: 12px; margin-bottom: 10px; /* 縮小下方邊距 */
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: #94a3b8; font-size: 1.1rem; text-align: center;
+            position: relative; overflow: hidden; 
+            flex-shrink: 0; /* 防止被擠壓 */
+        }
+        
+        /* 圖片解析按鈕 (固定在圖片右下角) */
+        .img-hint-btn {
+            position: absolute; bottom: 15px; right: 15px; 
+            background: rgba(0,0,0,0.8); color: #facc15; border: 1px solid #facc15;
+            padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold;
+            transition: all 0.3s; z-index: 5;
+        }
+        .img-hint-btn:hover { background: #facc15; color: #000; transform: scale(1.05); }
+
+        /* --- V23.0 新增：獨立的圖片解析區塊 (位於圖片下方) --- */
+        .img-hint-container {
+            display: none; /* 預設隱藏 */
+            background: rgba(56, 189, 248, 0.15); 
+            border-left: 4px solid #facc15;
+            padding: 20px; border-radius: 0 8px 8px 0; margin-bottom: 25px; 
+            color: #e2e8f0; text-align: left; font-size: 1rem; line-height: 1.6;
+            animation: slideDown 0.3s ease-out;
+        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 文字排版 */
+        h2 { color: #facc15; margin-top: 0; }
+        .scenario-text { font-size: 1.3rem; line-height: 1.8; margin-bottom: 30px; color: #e2e8f0; }
+        .phase-tag { 
+            display: inline-block; padding: 6px 16px; border-radius: 20px; 
+            background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid #38bdf8;
+            font-size: 0.9rem; font-weight: bold; margin-bottom: 15px;
+        }
+        .quadrant-title {
+            font-size: 1.6rem; color: #facc15; margin: 10px 0 20px 0; 
+            border-left: 5px solid #34d399; padding-left: 15px;
+        }
+
+        /* 選項按鈕 */
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .btn-opt {
+            padding: 20px; background: rgba(255,255,255,0.05); text-align: left;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: white;
+            font-size: 1.15rem; cursor: pointer; transition: 0.2s; display: flex; align-items: flex-start;
+        }
+        .btn-opt:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
+        .btn-opt.selected { background: rgba(56, 189, 248, 0.3); border-color: #38bdf8; }
+        .mark { margin-right: 15px; font-weight: bold; min-width: 25px; }
+
+        /* 底部控制列 */
+        #bottom-bar {
+            padding: 20px 40px; border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; background: rgba(0,0,0,0.4);
+        }
+        .nav-btn {
+            padding: 12px 35px; border-radius: 30px; border: none; font-weight: bold; cursor: pointer; font-size: 1.1rem; min-width: 140px;
+        }
+        .btn-prev { background: #475569; color: white; }
+        .btn-next { background: #34d399; color: #050810; }
+        .btn-start { background: #facc15; color: #050810; width: 100%; animation: pulse 2s infinite; font-size: 1.3rem; }
+        .btn-submit { background: #facc15; color: #050810; width: 100%; margin-top: 20px; font-size: 1.2rem;}
+        .btn-deep { background: transparent; border: 1px solid #38bdf8; color: #38bdf8; min-width: auto;}
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+        /* JIT 連結 */
+        .jit-term {
+            color: #38bdf8; cursor: pointer; border-bottom: 1px dashed #38bdf8;
+        }
+        .jit-term:hover { color: white; border-color: white; }
+
+        /* 彈窗與提示 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 100; display: none;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: #1e293b; width: 90%; max-width: 700px; padding: 40px;
+            border-radius: 15px; border: 2px solid #475569; position: relative;
+            max-height: 80vh; overflow-y: auto; box-shadow: 0 0 60px rgba(0,0,0,0.8);
+        }
+        .full-list-box {
+            background: rgba(0,0,0,0.3); padding: 20px; margin-top: 15px;
+            border-radius: 8px; border-left: 4px solid #38bdf8; color: #cbd5e1;
+            line-height: 1.8;
+        }
+
+        /* 反思與徽章 */
+        textarea { width: 100%; height: 150px; background: #0f172a; color: white; padding: 15px; border: 1px solid #475569; border-radius: 10px; margin: 20px 0; font-size: 1.1rem; font-family:inherit;}
+        .reflect-hint-box { 
+            display: none; background: rgba(250, 204, 21, 0.1); border: 1px dashed #facc15; 
+            padding: 15px; border-radius: 8px; margin: 15px 0; color: #cbd5e1; text-align: left;
+        }
+        .badge-card {
+            background: linear-gradient(135deg, #0f172a, #1e293b); border: 4px solid #facc15;
+            padding: 40px; text-align: center; border-radius: 20px; margin: 0 auto; max-width: 450px;
+        }
+
+    </style>
+</head>
+<body><a href="../index.html" class="showcase-return" aria-label="返回成果入口">← 成果首頁</a><style>.showcase-return{position:fixed;bottom:12px;left:12px;z-index:9999;background:#102b3e;color:#e9ffff;border:1px solid #67ccd0;font:600 13px system-ui,sans-serif;border-radius:8px;padding:9px 13px;text-decoration:none;box-shadow:0 3px 15px #0006}.showcase-return:focus-visible{outline:3px solid #ffd478}</style>
+
+<div id="game-wrapper">
+    <div id="main-card">
+        <div id="top-bar">
+            <div style="font-weight:bold; color:#facc15; font-size:1.2rem;">Unit 2: Autonomy Star</div>
+            <div class="progress-dots" id="dots-container"></div>
+        </div>
+
+        <div id="content-area"></div>
+
+        <div id="bottom-bar">
+            <button id="btn-prev" class="nav-btn btn-prev" onclick="prevStep()">⬅ 上一頁</button>
+            <button id="btn-deep" class="nav-btn btn-deep" style="display:none;" onclick="openDeepLink()">📚 深度學習</button>
+            <button id="btn-next" class="nav-btn btn-next" onclick="nextStep()">下一頁 ➡</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-jit" class="modal-overlay" onclick="closeModal('modal-jit')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="color:#38bdf8; margin-top:0;">📚 JIT 知識庫</h3>
+        <h4 id="jit-title" style="color:#facc15; font-size:1.4rem;"></h4>
+        <div id="jit-text" style="font-size:1.2rem; line-height:1.6; color:#e2e8f0;"></div>
+        <button class="nav-btn" style="background:#475569; color:white; margin-top:20px; width:100%;" onclick="closeModal('modal-jit')">關閉 (Close)</button>
+    </div>
+</div>
+
+<div id="modal-feedback" class="modal-overlay">
+    <div class="modal-content">
+        <h2 id="fb-title" style="margin-top:0;"></h2>
+        <div id="fb-body" style="font-size:1.2rem; line-height:1.7; color:#e2e8f0;"></div>
+        <button class="nav-btn" style="background:#34d399; color:black; margin-top:30px; width:100%;" onclick="closeModal('modal-feedback')">關閉並繼續</button>
+    </div>
+</div>
+
+<div id="reflection-overlay" class="modal-overlay">
+    <div class="modal-content" style="text-align:center;">
+        <h2 style="color:#34d399">⚖️ 最終倫理決策與反思</h2>
+        <div style="text-align:left; color:#cbd5e1; font-size:1.1rem; line-height:1.6;">
+            <p>經過 Jonsen 四象限的完整分析，請權衡各方理由後，做出您的決定。</p>
+            <button class="nav-btn" style="padding:8px 20px; font-size:0.9rem; background:#475569;" onclick="toggleReflectHint()">💡 顯示思考提示 (Show Hints)</button>
+            <div id="reflect-hint" class="reflect-hint-box">
+                <ul>
+                    <li><strong>贊成截肢：</strong>基於 Q1 醫療救命、行善原則。</li>
+                    <li><strong>反對截肢：</strong>基於 Q2 病人拒絕、Q3 身體完整性價值。</li>
+                </ul>
+            </div>
+        </div>
+        <textarea id="reflect-input" placeholder="我的決定是... 因為在權衡了... 之後，我認為... (請輸入不少於 20 字的心得)"></textarea>
+        <div style="display:flex; justify-content:space-between; margin-top:20px;">
+            <button class="nav-btn" style="background:#475569; color:white;" onclick="copyReflection()">📋 複製內容</button>
+            <button class="nav-btn" style="background:#facc15; color:black;" onclick="finishReflection()">✨ 提交並領取徽章</button>
+        </div>
+    </div>
+</div>
+
+<div id="result-overlay" class="modal-overlay">
+    <div class="modal-content" style="background:transparent; border:none; box-shadow:none;">
+        <div id="final-badge-card" class="badge-card">
+            <h3 style="color:#facc15; margin:0;">Unit 2 自主星認證</h3>
+            <div style="font-size:5rem; margin:20px 0;">🛡️</div>
+            <h2 style="font-size:2rem; margin:10px 0; color:white;">金牌守護神</h2>
+            <div style="font-size:0.9rem; color:#64748b; margin-top:10px;">ID: U2-2025-SDM</div>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:15px; justify-content:center;">
+            <button class="nav-btn" style="background:#38bdf8; color:black;" onclick="downloadBadge()">📸 下載證書</button>
+            <button class="nav-btn" style="background:#475569; color:white;" onclick="location.reload()">🔄 重新修煉</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* =========================================
+       1. 資料庫 (Content Database) - V23.0 更新
+       ========================================= */
+    
+    const jitDB = {
+        "dg": { t: "糖尿病壞疽 (Diabetic Gangrene)", d: "糖尿病患者因血管與神經病變，導致下肢組織壞死與嚴重感染。若不處理可能引發敗血症，危及生命。" },
+        "auto": { t: "尊重自主原則 (Respect for Autonomy)", d: "承認具決策能力的病人有權根據其價值觀，接受或拒絕醫療處置。" },
+        "bene": { t: "行善原則 (Beneficence)", d: "醫護人員有義務採取對病人有益的行動，促進其福祉。" },
+        "nonm": { t: "不傷害原則 (Nonmaleficence)", d: "避免對病人造成傷害，包含「過度治療」造成的痛苦。" },
+        "just": { t: "正義原則 (Justice)", d: "公平分配醫療資源，確保每個人獲得應有的對待。" },
+        "sdm": { t: "醫病共享決策 (SDM)", d: "Shared Decision Making。以病人為中心，包含選擇對談、選項對談、決策對談三步驟，共同達成最佳可行方案。" }
+    };
+
+    const standardLists = {
+        q1: `<strong>【Q1 醫療因素考量】標準評估項目：</strong><br>1. 病人主要醫療問題、病史、診斷及預後為何？<br>2. 問題是急性/慢性？危急/可逆？<br>3. 治療目標為何？<br>4. 治療成功率為何？<br>5. 若失敗的備案？<br>6. 總結：如何讓病人受惠並避免傷害？`,
+        q2: `<strong>【Q2 病人意向考量】標準評估項目：</strong><br>1. 病人心智能力與法律能力是否健全？<br>2. 若心智正常，其治療意願為何？<br>3. 是否已獲知情同意？<br>4. 若心智失能，誰是代理人？<br>5. 病人是否有預立醫療指示？`,
+        q3: `<strong>【Q3 生命品質考量】標準評估項目：</strong><br>1. 治療後回到正常生活的願景？<br>2. 治療成功可能有何身心負面效應？<br>3. 病人是否判定其生活品質為負面？<br>4. 是否有計畫放棄治療？<br>5. 是否適用安寧緩和醫療？`,
+        q4: `<strong>【Q4 情境特質考量】標準評估項目：</strong><br>1. 家庭因素是否影響決策？<br>2. 醫護人員因素是否影響？<br>3. 經濟與財務考量？<br>4. 宗教或文化考量？<br>5. 保密限制？<br>6. 資源分配問題？`
+    };
+
+    // ★ 請在此處貼入您的圖片連結 (img 欄位)
+    const gameDB = {
+        intro: {
+            title: "Scene 1: 沉默的拒絕",
+            phase: "Case Introduction",
+            text: "林阿嬤，80 歲，因 <span class='jit-term' onclick='showJIT(\"dg\", event)'>Diabetic Gangrene (糖尿病壞疽)</span> 入院。主治醫師評估若不立即截肢，將引發敗血症死亡。<br><br>然而，當醫師說明病情時，阿嬤把頭轉過去，拉起棉被蓋住臉，不發一語。這是一個無聲但強烈的拒絕訊號。",
+            imgText: "🖼️ 場景圖：阿嬤轉頭拒絕 (Scene 1)",
+            img: "https://i.ibb.co/8DHsyKyG/DALL-E-2025-12-19-02-52-56-A-tense-hospital-room-scene-in-Pixar-style-animation-An-elderly-Asian.webp" // 貼上圖片網址
+        },
+        step1: {
+            title: "直覺反應 (Intuition)",
+            phase: "Step 1",
+            text: "面對阿嬤的反應，身為護理師，您的第一直覺行動是什麼？",
+            options: [
+                { text: "A. 認為她在鬧情緒，直接找家屬簽手術同意書。", feedback: "⚠️ <strong>風險提示：</strong><br>直接找家屬簽名意味著您預設病人「沒有能力」或「不重要」。這忽略了阿嬤的非口語表達，可能違反病人自主權。" },
+                { text: "B. 認為這是拒絕訊號，暫停流程並進行評估。", score: 10, feedback: "✅ <strong>專業直覺：</strong><br>您敏銳地察覺到「沈默」與「轉頭」是強烈的非口語溝通。暫停並確認病人的真實意願，是維護<strong>病人自主權</strong>的第一步。" }
+            ]
+        },
+        scene2: {
+            title: "Scene 2: 醫療父權的強勢",
+            phase: "Conflict Expansion",
+            text: "醫師堅持：「數據顯示不開刀會死！我是為了救她！」阿嬤依然抗拒。<br>這形成了典型的醫療父權 (Medical Paternalism) 氛圍，衝突一觸即發。",
+            imgText: "🖼️ 場景圖：醫師與阿嬤的對立 (Scene 2)",
+            img: "https://i.ibb.co/xK885MhV/DALL-E-2025-12-19-02-59-00-A-dramatic-hospital-ward-scene-in-Pixar-style-animation-Grandma-Lin-a.webp", // 貼上圖片網址
+            deepLink: "../new/unit-02-autonomy.html#knowledge"
+        },
+        step2: {
+            title: "識別倫理衝突 (Identify Conflict)",
+            phase: "Step 2",
+            text: "醫師堅持救命，阿嬤堅持拒絕。這是哪兩個倫理原則的衝突？",
+            options: [
+                { text: "A. <span class='jit-term' onclick='showJIT(\"auto\", event)'>自主原則</span> vs. <span class='jit-term' onclick='showJIT(\"bene\", event)'>行善原則</span>", correct: true, feedback: "✅ <strong>判斷正確！</strong><br>醫師為了行善(救命)，病人行使自主(拒絕)。" },
+                { text: "B. <span class='jit-term' onclick='showJIT(\"just\", event)'>正義原則</span> vs. <span class='jit-term' onclick='showJIT(\"nonm\", event)'>不傷害原則</span>", correct: false, feedback: "❌ <strong>判斷錯誤。</strong><br>本情境未涉及資源分配不公的問題。" }
+            ]
+        },
+        // Jonsen (Q1-Q4)
+        jonsen: [
+            {
+                phase: "Step 3-1: 評估", title: "<span class='quadrant-title'>Q1 醫療因素考量</span>",
+                text: "針對「是否截肢」，請選擇此象限應詢問的問題（複選）：", correctQuad: "q1",
+                options: [
+                    { text: "治療成功的可能性有多大？ (Probabilities of success?)", correct: true },
+                    { text: "病人的心智狀態是否健全？ (Is the patient mentally capable?)", correct: false, wrong: "Q2 病人意向" },
+                    { text: "治療的目標為何？ (Goals of treatment?)", correct: true },
+                    { text: "是否有家庭因素影響？ (Are there family issues?)", correct: false, wrong: "Q4 情境特質" }
+                ]
+            },
+            {
+                phase: "Step 3-2: 評估", title: "<span class='quadrant-title'>Q2 病人意向考量</span>",
+                text: "針對阿嬤的意願，請選擇此象限應詢問的問題（複選）：", correctQuad: "q2",
+                options: [
+                    { text: "病人是否已被告知益處與風險？ (Informed of benefits/risks?)", correct: true },
+                    { text: "若是治療成功，會有何負面效應？ (What deficits?)", correct: false, wrong: "Q3 生命品質" },
+                    { text: "病人的心智狀態與法律能力是否健全？ (Is patient mentally capable?)", correct: true },
+                    { text: "主要醫療問題與診斷為何？ (Medical diagnosis?)", correct: false, wrong: "Q1 醫療因素" }
+                ]
+            },
+            {
+                phase: "Step 3-3: 評估", title: "<span class='quadrant-title'>Q3 生命品質考量</span>",
+                text: "阿嬤為何拒絕？請選擇此象限應考量的問題（複選）：", correctQuad: "q3",
+                options: [
+                    { text: "治療後回到正常生活的願景如何？ (Prospects for normal life?)", correct: true },
+                    { text: "是否有計畫或合理性放棄治療？ (Rationale to forgo treatment?)", correct: true },
+                    { text: "是否涉及經濟考量？ (Financial factors?)", correct: false, wrong: "Q4 情境特質" }
+                ]
+            },
+            {
+                phase: "Step 3-4: 評估", title: "<span class='quadrant-title'>Q4 情境特質考量</span>",
+                text: "是否有外部因素？請選擇此象限應考量的問題（複選）：", correctQuad: "q4",
+                options: [
+                    { text: "是否涉及宗教或文化考量？ (Religious/Cultural factors?)", correct: true },
+                    { text: "醫療團隊對隱私有何限制？ (Limits on confidentiality?)", correct: true },
+                    { text: "治療成功的機率？ (Probabilities of success?)", correct: false, wrong: "Q1 醫療因素" }
+                ]
+            }
+        ],
+        scene3: {
+            title: "Scene 3: 醫病共享決策 (SDM)",
+            phase: "Intervention",
+            text: "經過評估，團隊確認阿嬤心智健全 (Q2)，但她認為「身體完整 (Q3)」重於「延長生命 (Q1)」。<br><br>護理師決定引導醫師與阿嬤進行 <span class='jit-term' onclick='showJIT(\"sdm\", event)'>SDM (醫病共享決策)</span>，依序進行「選擇」、「選項」與「決策」對談，將醫療數據與病人價值放在天平上共同衡量。",
+            imgText: "🖼️ 場景圖：SDM 共同討論 (Scene 3)",
+            img: "https://i.ibb.co/mFrSsvp7/DALL-E-2025-12-19-02-38-02-Pixar-style-animation-of-a-respectful-and-collaborative-medical-consult.webp", // 貼上圖片網址
+            // V23.0：圖片設計解析 (透過按鈕展開)
+            imgHint: `<ul>
+                <li><strong>視線平視 (Eye-level)：</strong>醫護人員坐著與阿嬤對話，象徵權力平等，打破父權。</li>
+                <li><strong>視覺輔助 (Visual Aid)：</strong>護理師拿著圖表，具象化 SDM 的「選項對談 (Option Talk)」，確保資訊透明。</li>
+                <li><strong>深思表情 (Thoughtful)：</strong>阿嬤在思考而非抗拒，代表已被賦權，正在進行「決策對談 (Decision Talk)」。</li>
+                <li><strong>暖金光線 (Warm Lighting)：</strong>象徵溝通、理解與共識的達成，取代冷冰冰的醫療感。</li>
+            </ul>`,
+            deepLink: "../new/unit-02-autonomy.html#knowledge"
+        },
+        step4: {
+            title: "SDM 決策對談 (Decision Talk)",
+            phase: "Step 4",
+            text: "為了協助阿嬤在「醫療現實」與「個人價值」間做出選擇，下列哪一種溝通方式最符合 SDM 的「決策對談」精神？",
+            options: [
+                { text: "A. 「阿嬤，我們分析過了，命沒了就什麼都沒了。我們還是建議您開刀，這是最好的選擇。」", score: 0, feedback: "❌ <strong>這是醫療父權。</strong><br>雖然解釋了理由，但仍試圖用醫療觀點壓過病人的價值觀。" },
+                { text: "B. 「阿嬤，我們有兩條路：一是截肢保命；二是保留全屍但有生命危險。對您來說，『活著』跟『身體完整』，哪一個比較重要？」", score: 10, feedback: "✅ <strong>這就是 SDM！</strong><br>您攤開了選項 (Options)，並協助病人釐清她心中最在乎的價值 (Values)，讓決策回歸病人最真實的需求。" }
+            ]
+        },
+        postTest: [
+            { text: "1. 關於「知情同意」與「自主原則」的關係，何者正確？", options: [{text:"簽名就代表落實自主，不需確認理解",correct:false}, {text:"知情同意是落實自主的重要過程，需確保理解與自願",correct:true}] },
+            { text: "2. 在醫病共享決策 (SDM) 中，關於「病人自主」的展現，何者最恰當？", options: [{text:"自主就是病人想做什麼就做什麼",correct:false}, {text:"自主展現於醫療資訊與病人價值的對話中，共同達成共識",correct:true}] },
+            { text: "3. 關於 Jonsen 模式中的 Q3「生命品質」，其定義應以誰的意見為優先？", options: [{text:"醫護人員",correct:false}, {text:"病人本身",correct:true}, {text:"家屬",correct:false}] }
+        ]
+    };
+
+    // 流程控制
+    const flow = [
+        { type: "intro" },
+        { type: "step1" },
+        { type: "scene2" },
+        { type: "step2" },
+        { type: "jonsen", subIdx: 0 },
+        { type: "jonsen", subIdx: 1 },
+        { type: "jonsen", subIdx: 2 },
+        { type: "jonsen", subIdx: 3 },
+        { type: "scene3" },
+        { type: "step4" },
+        { type: "postTest", subIdx: 0 },
+        { type: "postTest", subIdx: 1 },
+        { type: "postTest", subIdx: 2 },
+        { type: "reflection" },
+        { type: "badge" }
+    ];
+
+    let currentStep = 0;
+    let selectedIndices = new Set();
+
+    /* =========================================
+       3. 核心邏輯 (Logic)
+       ========================================= */
+    
+    window.onload = function() {
+        renderDots();
+        renderScene();
+    };
+
+    function renderScene() {
+        if (currentStep >= flow.length) return;
+
+        updateDots();
+        const step = flow[currentStep];
+        const container = document.getElementById("content-area");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+        const btnDeep = document.getElementById("btn-deep");
+
+        // 導航按鈕邏輯
+        btnDeep.style.display = "none";
+        
+        if (currentStep === 0) {
+            btnPrev.style.display = "none"; 
+            btnNext.className = "nav-btn btn-start";
+            btnNext.innerText = "🚀 啟動任務 (Start)";
+            btnNext.style.visibility = "visible";
+        } else {
+            btnPrev.style.display = "block";
+            btnNext.className = "nav-btn btn-next";
+            btnNext.innerText = "下一頁 (Next) ➡";
+            
+            if (["scene2", "scene3", "reflection", "badge"].includes(step.type)) {
+                btnNext.style.visibility = "visible";
+            } else {
+                btnNext.style.visibility = "hidden";
+            }
+        }
+
+        // 內容渲染
+        let html = "";
+        let data = {};
+
+        // 1. 純敘述 (Intro, S2, S3)
+        if (["intro", "scene2", "scene3"].includes(step.type)) {
+            data = (step.type === "intro") ? gameDB.intro : gameDB[step.type];
+            if (data.deepLink) {
+                btnDeep.style.display = "block";
+                btnDeep.onclick = () => window.open(data.deepLink, "_blank");
+            }
+            
+            // 圖片邏輯 (V22.0)
+            let visualContent = "";
+            if (data.img && data.img.trim() !== "") {
+                visualContent = `<img src="${data.img}" onerror="this.onerror=null;this.src='../new/assets/autonomy.webp';this.alt='原圖尚未載入：照護情境示意'" style="width:100%; height:100%; object-fit:cover; object-position:top; display:block;">`;
+            } else {
+                visualContent = `<div style="font-size:3rem; margin-top:20px;">🖼️</div><div>${data.imgText}</div>`;
+            }
+
+            // 圖片提示 (V23.0 修改：獨立按鈕與區塊)
+            let hintHtml = "";
+            if (data.imgHint) {
+                // 按鈕放在圖片框內右下角
+                hintHtml = `<button class="img-hint-btn" onclick="toggleImgHint(this)">🎨 圖片設計解析</button>`;
+                
+                // 解析文字區塊放在圖片框「下方」
+                html = `
+                    <div class="visual-box">
+                        ${visualContent}
+                        ${hintHtml}
+                    </div>
+                    <div id="img-hint-box" class="img-hint-container">${data.imgHint}</div>
+                    <div class="phase-tag">${data.phase}</div>
+                    <h2>${data.title}</h2>
+                    <div class="scenario-text">${data.text}</div>
+                `;
+            } else {
+                html = `
+                    <div class="visual-box">
+                        ${visualContent}
+                    </div>
+                    <div class="phase-tag">${data.phase}</div>
+                    <h2>${data.title}</h2>
+                    <div class="scenario-text">${data.text}</div>
+                `;
+            }
+        }
+        // 2. 單選題
+        else if (["step1", "step2", "step4", "postTest"].includes(step.type)) {
+            if (step.type === "postTest") {
+                data = gameDB.postTest[step.subIdx];
+                html = `<h2>總結性後測 (${step.subIdx+1}/3)</h2>`;
+            } else {
+                data = gameDB[step.type];
+                html = `<div class="phase-tag">${data.phase}</div><h2>${data.title}</h2>`;
+            }
+            
+            html += `<div class="scenario-text">${data.text}</div><div class="options-grid">`;
+            data.options.forEach((opt, idx) => {
+                html += `<button class="btn-opt" onclick="checkSingle(${idx})">${opt.text}</button>`;
+            });
+            html += `</div>`;
+        }
+        // 3. 複選題 (Jonsen)
+        else if (step.type === "jonsen") {
+            data = gameDB.jonsen[step.subIdx];
+            html = `
+                <div class="phase-tag">${data.phase}</div>
+                ${data.title}
+                <div class="scenario-text">${data.text}</div>
+                <div class="options-grid">`;
+            data.options.forEach((opt, idx) => {
+                html += `<div class="btn-opt" onclick="toggleCheckbox(this, ${idx})"><span class="mark">⬜</span> ${opt.text}</div>`;
+            });
+            html += `</div>
+            <button id="submit-btn" class="nav-btn btn-submit" onclick="submitCheckbox()">提交選擇 (Submit)</button>`;
+        }
+        // 4. 反思
+        else if (step.type === "reflection") {
+            document.getElementById("game-wrapper").style.display = 'none';
+            document.getElementById("reflection-overlay").style.display = 'flex';
+            return;
+        }
+        // 5. 徽章
+        else if (step.type === "badge") {
+            document.getElementById("game-wrapper").style.display = 'none';
+            document.getElementById("result-overlay").style.display = 'flex';
+            return;
+        }
+
+        container.innerHTML = html;
+        selectedIndices.clear();
+    }
+
+    /* --- 互動功能 --- */
+    function checkSingle(idx) {
+        const step = flow[currentStep];
+        let data = (step.type === "postTest") ? gameDB.postTest[step.subIdx] : gameDB[step.type];
+        
+        let isCorrect = (step.type === "step1" || step.type === "step4") ? data.options[idx].score > 0 : data.options[idx].correct;
+        let feedback = data.options[idx].feedback || (isCorrect ? "✅ 正確" : "❌ 錯誤");
+        
+        showModal(isCorrect ? "✅ 結果" : "⚠️ 提示", feedback);
+        if (isCorrect) document.getElementById("btn-next").style.visibility = "visible";
+    }
+
+    function toggleCheckbox(btn, idx) {
+        if(document.getElementById("submit-btn").disabled) return;
+        if(selectedIndices.has(idx)) {
+            selectedIndices.delete(idx);
+            btn.classList.remove("selected");
+            btn.querySelector(".mark").innerText = "⬜";
+        } else {
+            selectedIndices.add(idx);
+            btn.classList.add("selected");
+            btn.querySelector(".mark").innerText = "✅";
+        }
+    }
+
+    function submitCheckbox() {
+        const step = flow[currentStep];
+        const data = gameDB.jonsen[step.subIdx];
+        const correctIndices = data.options.map((o, i) => o.correct ? i : -1).filter(i => i !== -1);
+        const isAllCorrect = correctIndices.every(i => selectedIndices.has(i)) && selectedIndices.size === correctIndices.length;
+
+        let msg = isAllCorrect ? "✅ <strong>完全正確！</strong>" : "⚠️ <strong>部分有誤，請參考標準清單：</strong>";
+        msg += `<div class="full-list-box">${standardLists[data.correctQuad]}</div>`;
+        
+        const btn = document.getElementById("submit-btn");
+        btn.disabled = true; btn.innerText = "已完成"; btn.style.opacity = "0.5";
+        document.getElementById("btn-next").style.visibility = "visible";
+        
+        showModal(isAllCorrect ? "✅ 結果" : "📖 學習", msg);
+    }
+
+    // V23.0 更新：切換圖片提示 (向下展開)
+    function toggleImgHint(btn) {
+        const box = document.getElementById("img-hint-box");
+        if (box.style.display === "none") {
+            box.style.display = "block";
+            btn.innerText = "收起解析 ▲";
+        } else {
+            box.style.display = "none";
+            btn.innerText = "🎨 圖片設計解析";
+        }
+    }
+
+    function toggleReflectHint() {
+        const box = document.getElementById("reflect-hint");
+        box.style.display = (box.style.display === "none" || box.style.display === "") ? "block" : "none";
+    }
+
+    function nextStep() { currentStep++; renderScene(); }
+    function prevStep() { if(currentStep > 0) { currentStep--; renderScene(); } }
+
+    function showJIT(key, e) {
+        e.stopPropagation();
+        const d = jitDB[key];
+        document.getElementById("jit-title").innerText = d.t;
+        document.getElementById("jit-text").innerText = d.d;
+        document.getElementById("modal-jit").style.display = "flex";
+    }
+
+    function showModal(title, body) {
+        document.getElementById("fb-title").innerHTML = title;
+        document.getElementById("fb-body").innerHTML = body;
+        document.getElementById("modal-feedback").style.display = "flex";
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    function openDeepLink() { window.open("../new/unit-02-autonomy.html#knowledge", "_blank"); }
+
+    function renderDots() {
+        const c = document.getElementById("dots-container");
+        c.innerHTML = "";
+        for(let i=0; i<flow.length-2; i++) {
+            let d = document.createElement("div"); d.className = "dot";
+            c.appendChild(d);
+        }
+    }
+    function updateDots() {
+        const dots = document.querySelectorAll(".dot");
+        dots.forEach((d, i) => {
+            d.className = "dot";
+            if(i < currentStep) d.classList.add("done");
+            if(i === currentStep) d.classList.add("active");
+        });
+    }
+
+    function finishReflection() {
+        if(document.getElementById("reflect-input").value.length < 20) { alert("請輸入至少 20 字的心得"); return; }
+        document.getElementById("reflection-overlay").style.display = "none";
+        document.getElementById("result-overlay").style.display = "flex";
+    }
+    function copyReflection() {
+        navigator.clipboard.writeText(document.getElementById("reflect-input").value).then(()=>alert("已複製"));
+    }
+    function downloadBadge() {
+        html2canvas(document.getElementById("final-badge-card"), {backgroundColor:"#0f172a", scale:2}).then(c=>{
+            const a=document.createElement("a"); a.download="Badge.png"; a.href=c.toDataURL(); a.click();
+        });
+    }
+
+</script>
+</body>
+</html>

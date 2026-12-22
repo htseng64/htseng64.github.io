@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethics Galaxy - 星際倫理航行者 (Final)</title>
+    <style>
+        /* 核心樣式 */
+        :root { --space-bg: #0a0e27; --primary: #3d5afe; --accent: #ffd740; --text: #e8eaf6; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #050b14 0%, #1a237e 100%); color: var(--text); min-height: 100vh; margin: 0; padding: 20px; }
+        
+        /* 星空背景 */
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(white 1px, transparent 1px); background-size: 50px 50px; opacity: 0.1; z-index: -1; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding-bottom: 50px; }
+        
+        /* 標題與導航 */
+        .main-title { text-align: center; color: var(--accent); text-shadow: 0 0 20px rgba(255, 215, 64, 0.5); font-size: 2.5rem; margin-bottom: 10px; }
+        .nav-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        .nav-btn:hover, .nav-btn.active { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+        /* 艦長檔案 */
+        .captain-profile { display: flex; background: rgba(0,0,0,0.4); border: 2px solid var(--accent); border-radius: 15px; padding: 20px; margin-bottom: 30px; align-items: center; gap: 20px; }
+        .avatar { width: 80px; height: 80px; background: #ddd; border-radius: 50%; border: 3px solid var(--accent); background-image: url('https://api.dicebear.com/7.x/avataaars/svg?seed=Polaris&backgroundColor=1a237e'); background-size: cover; }
+        
+        /* 星球地圖 */
+        .galaxy-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .planet { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: 0.3s; position: relative; }
+        .planet:hover { transform: translateY(-5px); background: rgba(255,255,255,0.1); }
+        .planet.locked { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        .planet.locked::after { content: '🔒'; position: absolute; top: 10px; right: 10px; }
+        
+        /* 模組內容 */
+        .module-card { background: rgba(0, 191, 165, 0.1); border-left: 4px solid #00bfa5; padding: 20px; margin-bottom: 20px; border-radius: 8px; animation: fadeIn 0.5s; }
+        .enhancement-box { background: rgba(255, 215, 64, 0.1); border: 1px dashed var(--accent); padding: 15px; margin-top: 15px; border-radius: 8px; }
+        .btn-action { background: #00bfa5; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px; font-weight: bold; width: 100%; }
+        .btn-action:disabled { background: #555; cursor: not-allowed; }
+
+        /* 教師模式按鈕 */
+        .teacher-toggle { position: fixed; bottom: 20px; right: 20px; background: rgba(233, 30, 99, 0.8); color: white; padding: 10px; border-radius: 30px; cursor: pointer; border: none; box-shadow: 0 0 10px rgba(233, 30, 99, 0.5); z-index: 999; font-size: 0.8rem; }
+
+        /* 頁面切換 */
+        .page { display: none; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body><a href="../index.html" class="showcase-return" aria-label="返回成果入口">← 成果首頁</a><style>.showcase-return{position:fixed;bottom:12px;left:12px;z-index:9999;background:#102b3e;color:#e9ffff;border:1px solid #67ccd0;font:600 13px system-ui,sans-serif;border-radius:8px;padding:9px 13px;text-decoration:none;box-shadow:0 3px 15px #0006}.showcase-return:focus-visible{outline:3px solid #ffd478}</style>
+
+    <button class="teacher-toggle" onclick="toggleTeacherMode()">🔓 Teacher Mode: OFF</button>
+
+    <div class="container">
+        <h1 class="main-title">🚀 ETHICS GALAXY</h1>
+        
+        <div class="nav-bar">
+            <button class="nav-btn active" onclick="switchPage('home')">🏠 艦橋首頁</button>
+            <button class="nav-btn" onclick="switchPage('map')">🗺️ 星際地圖</button>
+            <button class="nav-btn" onclick="switchPage('modules')">📚 任務模組</button>
+        </div>
+
+        <div id="home-page" class="page active">
+            <div class="captain-profile">
+                <div class="avatar"></div>
+                <div>
+                    <h3 style="margin: 0; color: var(--accent);">Mission Commander Polaris</h3>
+                    <p style="margin: 5px 0; font-size: 0.9rem;">歡迎登艦。我是你的指揮官。在這裡，我們不背誦條文，我們在兩難中尋找真理。準備好你的邏輯與慈悲，啟航！</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 50px;">
+                <p>目前的學習進度：</p>
+                <div style="background: rgba(255,255,255,0.1); height: 20px; border-radius: 10px; overflow: hidden; margin: 10px auto; width: 80%;">
+                    <div id="progress-bar" style="background: #00e676; width: 0%; height: 100%; transition: 0.5s;"></div>
+                </div>
+                <button class="nav-btn" style="background: var(--primary); margin-top: 20px;" onclick="switchPage('map')">開始任務 →</button>
+            </div>
+        </div>
+
+        <div id="map-page" class="page">
+            <h2 style="text-align: center; margin-bottom: 30px;">選擇你的目的地</h2>
+            <div class="galaxy-map" id="planet-grid">
+                </div>
+        </div>
+
+        <div id="modules-page" class="page">
+            <h2 id="module-title" style="color: var(--primary); border-bottom: 2px solid #333; padding-bottom: 10px;">請先從地圖選擇星球</h2>
+            <div id="module-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // === 1. 核心資料庫 (The Core Data) ===
+        // 這裡包含了所有單元的簡要劇本
+        const PLANETS = {
+            unit1: { id: 'unit1', name: 'Unit 1: 墜毀星', title: '資源分配與犧牲', color: '#ff4d4d', icon: '🔥', desc: '電車難題與效益論', unlocked: true },
+            unit2: { id: 'unit2', name: 'Unit 2: 自主星', title: '拒絕醫療', color: '#3d5afe', icon: '✋', desc: 'DNR 與病人自主', unlocked: false },
+            unit3: { id: 'unit3', name: 'Unit 3: 正義星', title: '稀缺資源', color: '#9c27b0', icon: '⚖️', desc: '呼吸器分配與無知之幕', unlocked: false },
+            unit4: { id: 'unit4', name: 'Unit 4: 行善星', title: '雙重效應', color: '#00e676', icon: '💉', desc: '止痛 vs 致死', unlocked: false },
+            unit5: { id: 'unit5', name: 'Unit 5: 誠實星', title: '謊言迷宮', color: '#ff9800', icon: '🤥', desc: '病情告知與 SPIKES', unlocked: false },
+            unit6: { id: 'unit6', name: 'Unit 6: 迴圈星', title: '生命週期', color: '#00bcd4', icon: '🧬', desc: '生殖、兒科與長照', unlocked: false }
+        };
+
+        const MODULES = {
+            unit1: [
+                { title: 'M1: 墜毀倒數', text: '飛船受損，氧氣只夠 1 人存活。你必須在「受傷的諾貝爾科學家」與「健康的年輕罪犯」之間做選擇。', task: '思考：生命的價值可以量化嗎？' },
+                { title: 'M2: 邏輯辯證', text: '彌爾主張救科學家 (效益最大化)。康德主張抽籤 (生命無價)。', task: '選擇你的立場。' }
+            ],
+            unit2: [
+                { title: 'M1: 醫療風暴', text: '孕婦 Sarah 拒絕剖腹產，即便胎兒會死。她看起來很恐懼。', task: '辨識：她是意識不清，還是理性拒絕？' },
+                { title: 'M2: 父權 vs 自主', text: '醫生想強制手術 (父權)。護理師主張尊重 (自主)。法律如何規定？', task: '查閱：拒絕醫療權。' }
+            ],
+            unit3: [
+                { title: 'M1: 殘酷數學', text: 'ICU 只剩一台呼吸器。候選人：VIP 贊助商、維修技師、孤兒。', task: '直覺測試：你會給誰？' },
+                { title: 'M2: 無知之幕', text: '如果你不知道自己是誰，你會制定什麼分配規則？', task: '應用：檢傷分類原則。' }
+            ],
+            unit4: [
+                { title: 'M1: 痛苦深淵', text: '老導航員癌末劇痛。常規藥物無效。醫生猶豫是否給予致死劑量嗎啡。', task: '區辨：止痛 vs 安樂死。' },
+                { title: 'M2: 雙重效應', text: '如果意圖是止痛 (善)，副作用是死亡 (惡)，符合比例原則嗎？', task: 'DDE 四條件檢核。' }
+            ],
+            unit5: [
+                { title: 'M1: 隱瞞命令', text: '艦長 Viper 下令隱瞞通訊官 Leo 的絕症報告：「讓他快樂地走。」', task: '兩難：誠實 vs 不傷害。' },
+                { title: 'M2: 真相審判', text: 'Leo 還有未了的心願 (寫遺書)。謊言是否剝奪了他最後的機會？', task: '技巧：SPIKES 壞消息告知。' } // Fixed: Viper instead of Vance
+            ],
+            unit6: [
+                { title: 'M1: 訂製生命', text: '礦星夫婦要求透過基因篩選生出「全盲」的孩子，以適應黑暗環境。', task: '倫理：父母權利 vs 兒童開放未來。' },
+                { title: 'M2: 兒科法庭', text: '父母拒絕讓腦瘤病童化療。國家何時該介入？', task: '原則：兒童最佳利益。' }
+            ]
+        };
+
+        let isTeacherMode = false;
+        let progress = JSON.parse(localStorage.getItem('galaxy_progress')) || { unit1: 0 };
+
+        // === 2. 核心功能 ===
+
+        function init() {
+            renderMap();
+            updateProgress();
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId + '-page').classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active'); // 注意：需確保由按鈕觸發
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('planet-grid');
+            grid.innerHTML = '';
+            
+            Object.values(PLANETS).forEach(p => {
+                const unlocked = p.unlocked || isTeacherMode || progress[p.id] === 5; // 簡單判定解鎖
+                const div = document.createElement('div');
+                div.className = `planet ${unlocked ? '' : 'locked'}`;
+                div.style.borderColor = p.color;
+                div.innerHTML = `
+                    <div style="font-size:3rem">${p.icon}</div>
+                    <h3 style="color:${p.color}">${p.name}</h3>
+                    <p style="font-size:0.8rem; color:#aaa;">${p.desc}</p>
+                `;
+                div.onclick = () => loadModules(p.id, unlocked);
+                grid.appendChild(div);
+            });
+        }
+
+        function loadModules(unitId, unlocked) {
+            if (!unlocked) { alert("🔒 此星球尚未解鎖！請先完成前一單元。"); return; }
+            
+            switchPage('modules');
+            const p = PLANETS[unitId];
+            const data = MODULES[unitId];
+            
+            document.getElementById('module-title').innerText = `📚 ${p.name}: ${p.title}`;
+            document.getElementById('module-title').style.color = p.color;
+            
+            const content = document.getElementById('module-content');
+            content.innerHTML = '';
+
+            data.forEach((m, idx) => {
+                const isDone = (progress[unitId] || 0) > idx;
+                content.innerHTML += `
+                    <div class="module-card">
+                        <h3>${m.title}</h3>
+                        <p>${m.text}</p>
+                        <div class="enhancement-box">
+                            <strong>💡 建議增強 (Recommended Enhancement):</strong><br>
+                            ${m.task}
+                        </div>
+                        <button class="btn-action" onclick="completeTask('${unitId}', ${idx}, this)" ${isDone ? 'disabled' : ''}>
+                            ${isDone ? '✅ 已完成 (Completed)' : '執行任務 (Execute)'}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function completeTask(unitId, idx, btn) {
+            btn.innerText = "✅ 已完成";
+            btn.disabled = true;
+            
+            // 更新進度
+            if (!progress[unitId]) progress[unitId] = 0;
+            if (progress[unitId] <= idx) progress[unitId] = idx + 1;
+            
+            // 解鎖下一關 (簡單邏輯：完成任一任務即解鎖下一星)
+            const units = Object.keys(PLANETS);
+            const currentIdx = units.indexOf(unitId);
+            if (currentIdx < units.length - 1) {
+                const nextUnit = units[currentIdx + 1];
+                PLANETS[nextUnit].unlocked = true; 
+            }
+            
+            localStorage.setItem('galaxy_progress', JSON.stringify(progress));
+            updateProgress();
+            alert(`🎉 任務完成！經驗值 +50\n(系統提示：您現在可以前往下一單元)`);
+        }
+
+        function updateProgress() {
+            // 簡單計算
+            const total = Object.keys(PLANETS).length * 2; // 假設每關2任務
+            let current = 0;
+            Object.values(progress).forEach(v => current += v);
+            const pct = Math.min(100, Math.round((current / total) * 100));
+            document.getElementById('progress-bar').style.width = pct + "%";
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const btn = document.querySelector('.teacher-toggle');
+            if (isTeacherMode) {
+                btn.innerText = "🔓 Teacher Mode: ON";
+                btn.style.background = "#00e676";
+                alert("👨‍🏫 教師模式已啟動：所有星球已強制解鎖，方便您備課與演示。");
+            } else {
+                btn.innerText = "🔒 Teacher Mode: OFF";
+                btn.style.background = "rgba(233, 30, 99, 0.8)";
+            }
+            renderMap(); // 重新渲染地圖以更新鎖定狀態
+        }
+
+        // 啟動
+        init();
+
+    </script>
+</body>
+</html>
