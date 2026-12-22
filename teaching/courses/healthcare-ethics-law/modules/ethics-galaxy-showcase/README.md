@@ -45,3 +45,17 @@ https://htseng64.github.io/teaching/courses/healthcare-ethics-law/modules/ethics
 末頁資源：Star Decision、Star Mission、Unit 2、Tarasoff、RPG、Trolley Problem。交付 PDF 的主簡報仍不附任何超連結。
 
 若既有 GitHub 已有同名 ethics-galaxy-showcase 資料夾，請進入該資料夾並上傳本壓縮包解壓後同名資料夾內的所有內容，覆蓋同名檔案（不要再套一層同名資料夾）。網站內的教材入口採相對路徑；PDF 與 QR 則需待 GitHub Pages 建置完成後才可使用。
+
+## 第 3/15 頁雙 QR（展演版）
+- 原版 RPG：https://htseng64.github.io/teaching/courses/healthcare-ethics-law/modules/module-01/rpg-test.html，QR 檔案 rpg-original-qr.png。備援頁 legacy/rpg-test-original.html。
+- 新版課前電車難題：https://htseng64.github.io/teaching/courses/healthcare-ethics-law/modules/ethics-galaxy-showcase/foundation/trolley-problem.html，QR 檔案 trolley-qr.png。
+- 學員 PDF 保留原版設定，主簡報不增加 QR 或超連結；末頁仍保留六個課程入口。
+- 請上架後分別使用手機試掃兩個 QR。原版 RPG 的外部圖檔需連網，可能失效。
+
+## 遊戲融入教學／M1–M5
+- presentation.html 第5、8、14頁更新。第3頁雙QR保留。
+- new/unlock.html：Unit 1 M1–M5 原簡報結尾實圖及獨立教師示範器、Unit1–5 原任務對照。
+- new/unit-01～06：每關選擇並完成反思後，循序解鎖下一關；進度儲存在瀏覽器，JSON 匯出供教師核對。U1 原碼 DUTY-1785；其他單元不另造代碼。
+- 原簡報為教師引導的進度畫面，網頁為新版功能；未串接 TronClass API。
+
+- 原始導入教材《Ethics-Galaxy-星際倫理航行者.pptx》的 2095 年世界觀、三賢者議會、任務與徽章階級、Kolb 與翻轉教學策略：new/design.html#voyager；第 4 張成果投影片已補入。原始 PPT 圖像摘錄存於 new/assets/。
