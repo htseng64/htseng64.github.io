@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>質性研究互動教室</title>
-<meta name="claude:search" content="護理研究課程的質性研究互動教學網頁，繁體中文，深藍與金色夜景風格。學生拖曳山景比較實證主義與自然主義，探索六大質性研究類型、資料飽和模擬、現象學分析七步驟與嚴謹度指標，並以情境配對、閃卡和十題測驗自我檢核。Qualitative research nursing lesson, flashcards, quiz.">
+<meta name="claude:search" content="護理研究課程的質性研究互動教學網頁，繁體中文，深藍與金色夜景風格。學生拖曳山景比較實證主義與自然主義，探索六大質性研究類型、資料飽和模擬、現象學分析七步驟與嚴謹度指標，並以情境配對、閃卡和十題測驗自我檢核。可切換原版、學習友善版（易讀改寫、大字、可調速朗讀）與兩版並排對照。Qualitative research nursing lesson, flashcards, quiz.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
 /* 藍＝實證／量性，珊瑚＝自然／質性，金＝重點 */
 :root{color-scheme:dark;--bg:#0d1a35;--deep:#081227;--up:#172a50;--line:#34496f;--ink:#f3efe4;--mut:#b9c4da;--gold:#ecc063;--pos:#93c9ee;--nat:#f3a08c}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:68px;scroll-behavior:smooth}
+html{scroll-padding-top:124px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC","PMingLiU",serif;line-height:1.3;margin:0}
 h2{font-size:clamp(28px,4vw,42px);font-weight:900}h3{font-size:21px}
@@ -25,10 +25,34 @@ button[aria-pressed=true],button.go{background:var(--gold);color:#14203c;border-
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,52px)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* 版本切換：o 原版、e 學習友善版、c 對照 */
+body[data-v=o] .v-e,body[data-v=e] .v-o,body[data-v=o] .ezline,body[data-v=o] .qs,body.nosay .say{display:none}
+.v-e{background:#fff;color:#14203c;border-radius:12px;padding:clamp(20px,3vw,34px);font:19px/2 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:left}
+.v-e h2,.v-e h3{font-family:inherit;font-weight:700;color:#14203c}.v-e h2{font-size:clamp(26px,3.4vw,34px);line-height:1.4}.v-e h3{font-size:22px;margin-top:24px}
+.v-e p{margin-top:10px;max-width:26em}.v-e .big{font-size:23px;font-weight:700}.v-e b{background:#fde7ad;padding:0 4px;border-radius:3px}
+.ez li{padding:8px 0;border-top:1px solid #d5dbe6;max-width:28em}ol.ez{counter-reset:n}ol.ez li{counter-increment:n;position:relative;padding-left:2.4em}
+ol.ez li::before{content:counter(n);position:absolute;left:0;top:12px;width:1.7em;height:1.7em;border-radius:50%;background:#14203c;color:#fff;font-size:15px;line-height:1.7em;text-align:center;font-weight:700}
+ul.ez li{position:relative;padding-left:1.3em}ul.ez li::before{content:"";position:absolute;left:2px;top:1.05em;width:9px;height:9px;border-radius:50%;background:#14203c}
+.term{border:2px solid #14203c;border-radius:10px;padding:14px 18px;margin-top:20px;background:#eef3fa}.term b{display:block;background:none;padding:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.duo>div{border-radius:10px;padding:16px 18px}.ez-a{background:#dce8f5}.ez-b{background:#f9e1da}.duo h3{margin:0}.nm{font-size:15px;margin:0!important}
+@media(max-width:600px){.duo{grid-template-columns:minmax(0,1fr)}.v-e{font-size:18px}}
+.say{float:right;margin:0 0 10px 14px;background:#14203c;color:#fff;border-color:#14203c;font-size:15px}.say:hover{border-color:#b98a1a}
+.qs{float:none;margin-top:10px;background:var(--up);color:var(--ink);border-color:var(--line)}
+@media(min-width:900px){body[data-v=c] .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}}
+@media(max-width:899px){body[data-v=c] .v-e{margin-top:24px}}
+body[data-v=c] .v-o::before,body[data-v=c] .v-e::before{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
+body[data-v=c] .v-o::before{content:"原版";color:var(--gold)}body[data-v=c] .v-e::before{content:"學習友善版";color:#9c3a26}
+#summary .v-o::before{color:#14203c!important}
+body[data-v=c] .v-o .two,body[data-v=c] .v-o .map{grid-template-columns:minmax(0,1fr)}body[data-v=c] .v-o .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-v=c] .v-o .hub{width:150px;margin:auto;order:-1}body[data-v=c] .v-o .br{padding:0}body[data-v=c] .v-o .br li::after{display:none}body[data-v=c] .v-o .map{gap:22px}
+body[data-v=c] .v-o .meth>div{grid-template-columns:minmax(0,1fr)}body[data-v=c] .v-o .steps li{grid-template-columns:36px minmax(0,1fr)}body[data-v=c] .v-o .steps p{grid-column:2}
+body[data-v=c] .v-o .pair{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-v=c] .v-o .pair p{grid-column:1/-1}
+#card .cE{display:block;margin-top:14px;font-size:17px;color:#ffe2d8}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-v="o">
 
 <style>
 .hero{position:relative;height:min(860px,96vh);min-height:640px;overflow:hidden;background:#0a1630}
@@ -45,7 +69,10 @@ button[aria-pressed=true],button.go{background:var(--gold);color:#14203c;border-
 .ctl label{display:block;font-size:15px}
 .ctl input{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:ew-resize}
 nav{position:sticky;top:0;z-index:9;background:#081227;border-bottom:1px solid var(--line)}
-nav div{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:auto;padding:6px 12px}
+nav .links{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:auto;padding:6px 12px}
+nav .mode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:1180px;margin:auto;padding:8px 12px 0}nav .mode span{font-size:14px;color:var(--mut);margin-right:4px}nav .spd{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);margin-left:6px}nav .spd select{font:inherit;font-size:16px;min-height:42px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--up);color:var(--ink)}body[data-v=o] .spd,body.nosay .spd{display:none}
+@media(max-width:520px){nav .mode>span{display:none}nav .mode{gap:4px;padding-inline:8px}nav .mode button{padding:6px 10px}nav .spd{margin-left:0}}
+nav .mode button{min-height:42px;padding:6px 16px;font-size:15px}
 nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size:15px;min-height:44px;line-height:28px;border-radius:6px}nav a:hover{background:var(--up)}
 </style>
 <header class="hero" id="top">
@@ -79,13 +106,13 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
   <div class="htxt"><h1>質性研究：<span style="display:inline-block">看見人的經驗世界</span></h1><p>你眼前的是同一座山。真理是客觀存在的測量對象，還是要透過感官與主觀經驗才能體會？</p></div>
   <div class="ctl"><label for="split">左右拖曳，切換「測量的山」與「感受的山」</label><input id="split" type="range" min="0" max="100" value="50"></div>
 </header>
-<nav aria-label="章節"><div><a href="#goals">學習目標</a><a href="#paradigm">兩大典範</a><a href="#knowledge">護理知識</a><a href="#types">六大類型</a><a href="#collect">取樣與收集</a><a href="#analysis">資料分析</a><a href="#rigor">嚴謹度</a><a href="#cards">閃卡</a><a href="#quiz">測驗</a><a href="#summary">總結</a></div></nav>
+<nav aria-label="章節"><div class="mode" id="mode" role="group" aria-label="閱讀版本"><span>閱讀版本</span><button data-v="o" aria-pressed="true">原版</button><button data-v="e" aria-pressed="false">學習友善版</button><button data-v="c" aria-pressed="false">對照比較</button><label class="spd" for="rate">朗讀速度<select id="rate"><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select></label></div><div class="links"><a href="#goals">學習目標</a><a href="#paradigm">兩大典範</a><a href="#knowledge">護理知識</a><a href="#types">六大類型</a><a href="#collect">取樣與收集</a><a href="#analysis">資料分析</a><a href="#rigor">嚴謹度</a><a href="#cards">閃卡</a><a href="#quiz">測驗</a><a href="#summary">總結</a></div></nav>
 
 <style>
-#goals li{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px}#goals li b{color:var(--gold)}
+#goals .v-o li{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px}#goals .v-o li b{color:var(--gold)}
 </style>
 <main>
-<section class="band" id="goals"><div class="two">
+<section class="band" id="goals"><div class="cmp"><div class="v-o"><div class="two">
   <div><h2>讀完本章，你將能夠</h2><p class="lead">想一想：對一位視障者而言，在觸摸之前，這座山代表什麼？同一個現象，對不同的人可以是不同的真實。質性研究，正是打開人類經驗寶庫、拼湊生命全貌的鑰匙。</p></div>
   <ul>
     <li><b>對比與辨析</b><span>實證主義與自然主義典範對知識建構的根本差異</span></li>
@@ -93,7 +120,11 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
     <li><b>區分與應用</b><span>六大主流質性研究類型及其適用情境</span></li>
     <li><b>掌握</b><span>資料收集技法與四大分析型態</span></li>
     <li><b>評估</b><span>真實性、運用性、一致性、中立性的指標與審查原則</span></li>
-  </ul></div>
+  </ul></div></div><div class="v-e"><h2>這一章要學什麼</h2>
+<p class="big">同一座山，每個人看到的不一樣。</p>
+<p>有人用尺量山有多高。<br>有人看著夕陽，感受山的美。<br>做研究，也有這兩種方法。</p>
+<h3>讀完這一章，你會：</h3>
+<ol class="ez"><li>分得出「量尺子」和「聽故事」兩種研究</li><li>知道護理有 4 種知識</li><li>認識 6 種質性研究</li><li>知道怎麼找人、怎麼收集資料、怎麼分析</li><li>知道怎麼檢查研究做得好不好</li></ol></div></div>
 </section>
 
 <style>
@@ -106,7 +137,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 .fb{margin-top:16px;min-height:3.5em}.ok{color:#9be3b4}.no{color:var(--nat)}
 </style>
 <section class="band deep" id="paradigm">
-  <h2>知識從哪裡來：兩種典範，兩種答案</h2>
+<div class="cmp"><div class="v-o">  <h2>知識從哪裡來：兩種典範，兩種答案</h2>
   <div class="vs gap">
     <div class="a h">實證主義典範</div><div class="m">對照</div><div class="b h">自然主義典範</div>
     <div class="a">客觀真理原就存在於世界上</div><div class="m">真理觀</div><div class="b">真理唯有透過感官知覺感受才存在</div>
@@ -122,6 +153,12 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
     <div class="phil"><h3>胡塞爾（Husserl）</h3><b>超驗現象學：回到事物本身</b><p>摒棄現存觀念或成見，回歸個案未經污染的實際經驗與反思經驗。</p></div>
     <div class="phil"><h3>海德格（Heidegger）</h3><b>基礎存在學：存有與在世關係</b><p>人的存在是「時間的存在」，生命在時間的流逝中展現意義。</p></div>
   </div>
+</div><div class="v-e"><h2>兩種找答案的方法</h2>
+<div class="duo"><div class="ez-a"><h3>量尺子的方法</h3><p class="nm">正式名稱：實證主義</p><ul class="ez"><li>相信答案本來就在那裡</li><li>先猜一個答案，再去證明</li><li>用工具和數字來量</li><li>做出來的是<b>量性研究</b></li></ul></div>
+<div class="ez-b"><h3>聽故事的方法</h3><p class="nm">正式名稱：自然主義</p><ul class="ez"><li>答案要靠人的感受才知道</li><li>不先猜答案，慢慢聽、慢慢看</li><li>用訪談和觀察來收集</li><li>做出來的是<b>質性研究</b></li></ul></div></div>
+<div class="term"><b>例子</b>想知道按摩能不能讓小朋友睡得好？<br>量性研究：用量表幫睡眠打分數，比較兩組。<br>質性研究：請小朋友和爸媽說說睡覺的感受。</div>
+<h3>兩位重要的哲學家</h3>
+<ul class="ez"><li><b>胡塞爾</b>：先放下自己的想法，回到對方真正的經驗。</li><li><b>海德格</b>：人活在時間裡，生命的意義在生活中慢慢出現。</li></ul></div></div>
   <div class="game gap" id="sortg"></div>
 </section>
 
@@ -136,7 +173,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 @media(max-width:860px){.map{grid-template-columns:minmax(0,1fr);gap:26px}.hub{width:180px;margin:auto;order:-1}.br.l,.br.r{padding:0}.br li::after{display:none}}
 </style>
 <section class="band" id="knowledge">
-  <h2>質性研究像拼圖，拼出完整的人</h2>
+<div class="cmp"><div class="v-o">  <h2>質性研究像拼圖，拼出完整的人</h2>
   <p class="lead"><span>質性研究（Qualitative Research）是位於觀察者世界中的活動，透過文本的執行與解釋，讓隱藏的世界得以被看見。研究者悉心收集個案表達的碎片，再重組、分析與歸納，拼出一幅完整的情境全貌。</span></p>
   <div class="map gap">
     <div class="br l"><h3>卡珀（Carper）四大護理知識</h3><ul>
@@ -154,7 +191,14 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
       <li><b>成為量性研究的基礎</b>文獻缺乏時，先發展概念或量表，再進行量性測量與推論</li></ul></div>
   </div>
   <p class="gap" style="font:700 clamp(20px,2.6vw,27px)/1.7 'Noto Serif TC',serif">護理面對的是擁有歷史、社會結構、文化與情緒經驗的「人」。以不設限、不批判的同理心理解個案經驗，正是質性研究的核心精神。</p>
-</section>
+</div><div class="v-e"><h2>質性研究就像拼拼圖</h2>
+<p>病人說的每一句話，都像一片拼圖。<br>研究者把很多片拼起來，<br>就能看到病人完整的經驗。</p>
+<h3>護理有 4 種知識</h3>
+<ol class="ez"><li><b>科學</b>：可以量、可以證明的知識（多用量性研究）</li><li><b>倫理</b>：什麼是對的、應該怎麼做</li><li><b>自己的體會</b>：護理師心裡的感受和理解</li><li><b>照顧的藝術</b>：怎麼把人照顧好</li></ol>
+<p>後面 3 種很難用數字量，<br>所以要用質性研究來找答案。</p>
+<h3>質性研究可以用來：</h3>
+<ul class="ez"><li>了解一群人的文化和想法</li><li>了解一個人怎麼走過生病的過程</li><li>整理過去的資料，想想未來</li><li>分析人們怎麼說、怎麼表達</li><li>先找出重要的想法，以後再做量性研究</li></ul>
+<p>照顧病人時，不先下判斷，用心聽他的經驗。<br>這就是質性研究的精神。</p></div></div></section>
 
 <style>
 #tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#tabs button{padding:12px 6px}
@@ -166,8 +210,10 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 @media(min-width:761px){#tp{min-height:430px}}
 </style>
 <section class="band deep" id="types">
-  <h2>六大質性研究類型</h2>
-  <p class="lead"><span>哲學立場與關注焦點不同，走的路就不同。點選各類型，比較它們在問什麼樣的問題。</span></p>
+<div class="cmp"><div class="v-o"><h2>六大質性研究類型</h2>
+  <p class="lead"><span>哲學立場與關注焦點不同，走的路就不同。點選各類型，比較它們在問什麼樣的問題。</span></p></div><div class="v-e"><h2>6 種質性研究</h2>
+<p>你想知道的問題不同，<br>就選不同的研究方法。</p>
+<p>點下面的按鈕，<br>看「簡單說」那一行，<br>就知道每一種在問什麼。</p></div></div>
   <div id="tabs" class="gap" role="group" aria-label="研究類型"></div><div id="tp" aria-live="polite"></div>
   <div class="game gap" id="matchg"></div>
 </section>
@@ -183,7 +229,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 .meth li{margin-top:8px}.meth li b{color:var(--gold)}
 </style>
 <section class="band" id="collect">
-  <h2>研究者本身，就是最重要的研究工具</h2>
+<div class="cmp"><div class="v-o">  <h2>研究者本身，就是最重要的研究工具</h2>
   <p class="lead"><span>質性研究設計極具彈性。為確保資料的純粹性，研究者必須具備<b>反思性</b>（Reflexivity）與<b>互為主體性</b>（Inter-subjectivity），並執行<b>存而不論</b>（Bracketing），懸置既有偏見。</span></p>
   <h3 class="gap">樣本選擇的四大關鍵要素</h3>
   <div class="four" style="margin-top:18px">
@@ -192,18 +238,26 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
     <div><h3>部分－全部 Part-Whole</h3><p class="sm">歸納結果需符合整體脈絡，無重大偏差。</p></div>
     <div><h3>異質性個案 Negative Case</h3><p class="sm">主動尋找並納入經驗獨特或非主流的極端個案，提升可信度。</p></div>
   </div>
+</div><div class="v-e"><h2>研究者自己，就是研究工具</h2>
+<p>訪談的時候，研究者要做到：</p>
+<ul class="ez"><li>常常問自己：我的想法有沒有影響訪談？</li><li>尊重對方，彼此平等</li><li>先把自己的看法放一邊</li></ul>
+<div class="term"><b>名詞：存而不論</b>先把自己的看法放一邊，專心聽對方說。</div>
+<h3>怎麼找受訪者？記住 4 件事</h3>
+<ol class="ez"><li><b>找對的人</b>：他的經驗要符合研究主題</li><li><b>問到夠</b>：問到沒有新內容就夠了，不是人越多越好</li><li><b>看整體</b>：結果要符合整個情況</li><li><b>找不一樣的人</b>：經驗很特別的人，也要訪問</li></ol>
+<div class="term"><b>名詞：資料飽和</b>再訪問新的人，也聽不到新的內容了。<br>這時候就可以停下來。</div></div></div>
   <div class="game gap">
     <h3>動手試：什麼時候算「資料飽和」？</h3><p class="sm" style="margin:6px 0 18px">每訪談一位，看看分析出多少個新類別。數字為教學示意，非真實研究資料。</p>
     <div id="bars" role="img" aria-label="每位受訪者產生的新類別數"></div><div id="nums" aria-hidden="true"></div>
     <div class="row"><button class="go" id="more">再訪談一位</button><button id="again">重新開始</button></div><p class="fb" id="satmsg" aria-live="polite"></p>
   </div>
-  <h3 class="gap">多元資料收集法</h3>
+<div class="cmp gap"><div class="v-o"><h3>多元資料收集法</h3>
   <div class="meth" style="margin-top:14px">
     <div><h3>田野研究<br><span class="sm">Field Research</span></h3><div><p>在自然環境中探索現象。研究者的角色，可以從完全投入走到完全旁觀：</p><div class="role"><span style="background:#8d4a58">完全參與</span><span style="background:#6d3f5b">觀察的參與</span><span style="background:#3f4166">參與的觀察</span><span style="background:#1c4069">完全觀察</span></div></div></div>
     <div><h3>深度訪談<br><span class="sm">In-depth Interview</span></h3><ul><li style="margin:0"><b>半結構式</b>　準備條列式「訪談指引」，如顏與許（2004）探討心肌梗塞婦女經驗。</li><li><b>非結構式</b>　無指引，僅有開放式方向。</li><li><b>圖表投射法</b>　常用於兒童，如張與黃（1994）讓氣喘兒看打針插畫述說感受。</li></ul></div>
     <div><h3>焦點團體訪談<br><span class="sm">Focus Group</span></h3><p>團體成員互相討論，激盪出深層觀點，如張等（2008）探討「好的護理」。</p></div>
     <div><h3>三角交叉法<br><span class="sm">Triangulation</span></h3><p>在研究中交叉使用多種理論、多種資料來源（錄音、錄影、文字）、多位研究對象，或質量併用的研究法，能顯著提升結果的可信度與嚴謹度。</p></div>
-  </div>
+  </div></div><div class="v-e"><h3>收集資料的 4 種方法</h3>
+<ol class="ez"><li><b>田野研究</b>：到真實的地方去看，例如病房。</li><li><b>深度訪談</b>：一對一聊天，慢慢問。<br>可以先準備問題，也可以完全開放。<br>小朋友可以看圖說故事。</li><li><b>焦點團體</b>：一群人一起討論。</li><li><b>三角交叉法</b>：用好幾種方法、好幾種資料互相對照，結果更可信。</li></ol></div></div>
 </section>
 
 <style>
@@ -213,7 +267,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 @media(max-width:700px){.steps li{grid-template-columns:36px minmax(0,1fr)}.steps p{grid-column:2}}
 </style>
 <section class="band deep" id="analysis">
-  <h2>邊收集、邊分析：從雜亂文本到真理的再現</h2>
+<div class="cmp"><div class="v-o">  <h2>邊收集、邊分析：從雜亂文本到真理的再現</h2>
   <div class="two gap">
     <div class="flow"><h3 style="color:var(--pos)">量性研究：收完才統計</h3><div><span style="background:#1c4069">收完資料</span>→<span style="background:#1c4069">統計分析</span></div></div>
     <div class="flow"><h3 style="color:var(--nat)">質性研究：同時進行、動態互動</h3><div><span style="background:#6d3a4b">資料收集</span>⇄<span style="background:#6d3a4b">資料分析</span></div></div>
@@ -236,7 +290,13 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
     <li><h3>整合呈現整體描述</h3><p>把各主題串成完整敘述，說明夜班護理師如何經驗照護、孤獨與責任。</p></li>
     <li><h3>形成基本核心架構</h3><p>濃縮出本質：夜班照護，是在有限時間裡不斷抉擇如何與病人同在。</p></li>
     <li><h3>回受訪者檢視確認</h3><p>請受訪者閱讀結果：「這說的是你的經驗嗎？」依回饋修正。</p></li>
-  </ol>
+  </ol></div><div class="v-e"><h2>一邊收集，一邊分析</h2>
+<div class="duo"><div class="ez-a"><h3>量性研究</h3><p>資料全部收完，<br>才開始計算。</p></div><div class="ez-b"><h3>質性研究</h3><p>訪談一位，就整理一位。<br>整理完，再決定下一位要問什麼。</p></div></div>
+<h3>分析的 4 種風格</h3>
+<ul class="ez"><li><b>沉浸</b>：一直讀資料，讀懂了，再寫出結論</li><li><b>編輯</b>：找出重點，分成主題，再回去檢查</li><li><b>平面</b>：把資料分類，不做太深的解釋</li><li><b>類統計</b>：照事先定好的分類表來分類和計算</li></ul>
+<p>可以用電腦軟體幫忙整理，例如 NVivo。</p>
+<h3>分析的 7 個步驟</h3>
+<ol class="ez"><li>把錄音打成文字</li><li>畫出重要的句子</li><li>想想這句話是什麼意思</li><li>把意思相近的放在一起</li><li>寫成完整的故事</li><li>找出最核心的重點</li><li>請受訪者確認：這是你的經驗嗎？</li></ol></div></div>
 </section>
 
 <style>
@@ -245,14 +305,16 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 @media(max-width:700px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.pair p{grid-column:1/-1}}
 </style>
 <section class="band" id="rigor">
-  <h2>不談信效度，談可信度</h2>
+<div class="cmp"><div class="v-o">  <h2>不談信效度，談可信度</h2>
   <p class="lead"><span>質性研究不適用傳統量性的信效度指標，而是建立一套對應的四大嚴謹度評估體系（Trustworthiness / Rigor）。藍色為量性指標，珊瑚色為質性對應指標，並附上審查時該問的問題。</span></p>
   <div class="gap">
   <div class="pair"><div class="a"><b>內部效度</b>Internal Validity</div><div class="b"><b>真實性（確實性）</b>Credibility</div><p>成果能否真實反映受訪者的親身經驗？例如經受訪者核對。</p></div>
   <div class="pair"><div class="a"><b>外部效度</b>External Validity</div><div class="b"><b>運用性（推廣性）</b>Fittingness</div><p>研究結果能否轉移、擬合至其他類似的情境或個案？</p></div>
   <div class="pair"><div class="a"><b>信度</b>Reliability</div><div class="b"><b>一致性（信賴性）</b>Auditability</div><p>過程是否留下清晰的路徑，讓其他研究者可跟隨審核？</p></div>
   <div class="pair"><div class="a"><b>客觀性</b>Objectivity</div><div class="b"><b>中立性（確認性）</b>Confirmability</div><p>研究結果是否確實來自資料本身，而非研究者的主觀偏見？</p></div>
-  </div>
+  </div></div><div class="v-e"><h2>怎麼知道研究可以相信？</h2>
+<p>量性研究用「信度」和「效度」檢查。<br>質性研究用下面 4 個問題檢查：</p>
+<ol class="ez"><li><b>真實性</b>：寫的是受訪者真正的經驗嗎？</li><li><b>運用性</b>：結果可以用在其他相似的人身上嗎？</li><li><b>一致性</b>：別人照著研究過程走一遍，看得懂嗎？</li><li><b>中立性</b>：結果來自資料，不是研究者自己的想法嗎？</li></ol></div></div>
 </section>
 
 <style>
@@ -277,11 +339,11 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
 </section>
 
 <style>
-#summary{background:var(--gold);color:#14203c}#summary li{border-top:1px solid #14203c66;padding:13px 0}#summary :focus-visible{outline-color:#14203c}
-#summary ol{counter-reset:d}#summary ol li{counter-increment:d}#summary ol li::before{content:counter(d)". ";font-weight:700}
+#summary{background:var(--gold);color:#14203c}#summary .v-o li{border-top:1px solid #14203c66;padding:13px 0}#summary :focus-visible{outline-color:#14203c}
+#summary .v-o ol{counter-reset:d}#summary .v-o ol li{counter-increment:d}#summary .v-o ol li::before{content:counter(d)". ";font-weight:700}
 </style>
 <section class="band" id="summary">
-  <h2>質性研究不是量性研究的替代品</h2>
+<div class="cmp"><div class="v-o">  <h2>質性研究不是量性研究的替代品</h2>
   <p style="margin-top:14px"><span style="display:block;max-width:44em">它從自然主義典範出發，深入探索人類經驗的本質與主觀世界。從護理實踐的美學與倫理，到腦中風、糖尿病、癌症個案的生命轉換歷程，質性研究將雜亂的個案敘事，拼貼為動人的知識地圖。</span></p>
   <div class="two gap">
     <div><h3 style="margin-bottom:12px">本章重點</h3><ul>
@@ -296,6 +358,9 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 13px;font-size
       <li>若你要訪談自己單位的同事，有哪些既有看法需要「存而不論」？</li>
       <li>找一篇質性研究論文，用四大嚴謹度指標逐項檢視，哪一項交代得最不清楚？</li></ol></div>
   </div>
+</div><div class="v-e"><h2>這一章的重點</h2>
+<ol class="ez"><li>研究有兩種方法：量尺子、聽故事。</li><li>護理有 4 種知識，其中 3 種要靠質性研究。</li><li>質性研究有 6 種，看你想問什麼來選。</li><li>訪問到沒有新內容，就是資料飽和。</li><li>用 4 個問題，檢查研究可不可以相信。</li></ol>
+<h3>想一想</h3><p>你照顧過的病人裡，<br>有哪些事是量表量不出來的？</p></div></div>
   <p style="margin-top:28px;font-size:15px">各研究實例依課程講義引述；引用於報告或論文前，請查閱原始文獻。　<a href="#top" style="color:inherit;font-weight:700">回到山腳下</a></p>
 </section>
 </main>
@@ -329,8 +394,9 @@ const T=[
 ['民族誌','Ethnographic Research','源自人類學與社會科學。研究者深入個案熟悉的自然環境，長時間系統化觀察與田野研究，描繪特定人群共享的文化意義。','這群人共享什麼樣的文化與生活？','許等學者（2015）探討糖尿病婦女的疾病經驗，建構出身體、生活、家庭與自我失序的文化影響報告。','<path d="M24 140H176M40 140V82L76 50L112 82V140M66 140V108H86V140"/><circle cx="136" cy="92" r="10" fill="#ecc063"/><circle cx="162" cy="98" r="9" fill="#ecc063"/><path d="M136 102V140M162 107V140"/>'],
 ['歷史性研究','Historical Research','對過去事件進行有系統的文獻考據或口述歷史（Oral History）訪問，探索因果關係與發展規律，作為了解現在與預測未來的基礎。','過去發生了什麼？如何走到今天？','Mu & Lin（2007）透過四次深度訪談趙鳳宜女士並輔以檔案照片，還原 1948～1970 年間臺灣軍護專業的發展歷程。','<rect x="34" y="30" width="92" height="104" rx="4" transform="rotate(-7 80 82)"/><path d="M50 58L104 51M53 78L107 71M56 98L90 94"/><circle cx="142" cy="106" r="32" fill="#6d3a4b"/><path d="M142 86V106L156 114" stroke="#ecc063"/>'],
 ['批判理論','Critical Theory Research','承襲馬克思主義與哈伯瑪斯（Habermas）思想，反對實證主義，旨在「解放」錯誤意識對真理的限制，常衍生為行動、反思與再計畫的螺旋式行動研究。','誰被限制了？如何行動來改變？','徐（2016）探討哈伯瑪斯理論對高齡教育教師專業的啟示，強調以學生為主體與反思實踐。','<path d="M100 84C112 74 124 92 108 102C84 114 68 84 88 66C116 46 148 80 134 112C112 150 46 130 48 78C54 28 120 14 164 42"/><path d="M144 30L166 43L150 62" stroke="#ecc063"/>']];
+const TE=['想知道：這件事對他來說，是什麼感覺？','把一句話放回整個故事裡，來回讀，讀懂它的意思。','從很多人的話裡，整理出一套新的說法（理論）。','住進一群人的生活裡，看懂他們的文化。','訪問老人家、看舊資料，了解過去發生的事。','找出不公平的地方，大家一起行動來改變。'];
 let ti=0;const tab=()=>{$('tabs').innerHTML=T.map((t,i)=>`<button aria-pressed="${i===ti}" data-i="${i}">${t[0]}</button>`).join('');const t=T[ti];
- $('tp').innerHTML=`<div class="pic"><svg viewBox="0 0 200 160" fill="none" stroke="#f3efe4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t[5]}</svg><div><h3>${t[0]}</h3>${t[1]}</div></div><dl><div><dt>典型提問</dt><dd style="font:700 21px/1.6 'Noto Serif TC',serif">${t[3]}</dd></div><div><dt>核心哲學</dt><dd>${t[2]}</dd></div><div><dt>研究實例</dt><dd>${t[4]}</dd></div></dl>`};
+ $('tp').innerHTML=`<div class="pic"><svg viewBox="0 0 200 160" fill="none" stroke="#f3efe4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t[5]}</svg><div><h3>${t[0]}</h3>${t[1]}</div></div><dl><div class="ezline"><dt>簡單說</dt><dd style="font-size:19px">${TE[ti]}</dd></div><div><dt>典型提問</dt><dd style="font:700 21px/1.6 'Noto Serif TC',serif">${t[3]}</dd></div><div><dt>核心哲學</dt><dd>${t[2]}</dd></div><div><dt>研究實例</dt><dd>${t[4]}</dd></div></dl>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ti=+b.dataset.i;tab();$('tabs').children[ti].focus()}});tab();
 game($('matchg'),'情境配對：你會選哪一種研究法？','情境為教學設計示例。',[
  ['想了解年輕護理師「第一次面對病人死亡」這個經驗的本質。',0,'焦點在單一經驗的本質與完整結構。'],
@@ -349,9 +415,11 @@ const sat=()=>{const tot=S.slice(0,sn).reduce((a,b)=>a+b,0);
 $('more').onclick=()=>{if(sn<12)sn++;sat()};$('again').onclick=()=>{sn=1;sat()};sat();
 
 const C=[['資料飽和','Data Saturation','資料分析達穩定，不再產生新的類別。'],['存而不論','Bracketing','研究者懸置既有偏見，以確保資料的純粹性。'],['異質性個案','Negative Case','經驗獨特或非主流的極端個案，主動納入可提升可信度。'],['半結構式訪談','Semi-structured Interview','準備條列式「訪談指引」進行的深度訪談。'],['三角交叉法','Triangulation','交叉使用多種理論、資料來源、研究對象或研究法，提升可信度。'],['焦點團體','Focus Group','由團體成員互相討論，激盪出深層觀點。'],['反思性','Reflexivity','研究者持續省察自身立場與經驗如何影響研究。'],['研究工具','Research Instrument','在質性研究中，最重要的研究工具就是研究者本身。'],['理論性取樣','Theoretical Sampling','紮根理論中，依逐漸形成的理論決定下一步向誰收集資料。'],['詮釋循環','Hermeneutic Circle','在整體與部分之間不斷來回對話，以深化理解。'],['真實性','Credibility','成果能真實反映受訪者的親身經驗，對應量性的內部效度。'],['一致性','Auditability','研究過程留下清晰路徑供他人審核，對應量性的信度。'],['CAQDAS','電腦輔助質性資料分析軟體','如 NVivo、ATLAS.ti、MAXQDA，用於檢索、編碼與撰寫備忘錄。']];
+const CE=['再訪問新的人，也聽不到新的內容了。','先把自己的想法放一邊，專心聽對方說。','經驗很不一樣的人，也要訪問。','先準備好問題，再依情況追問。','用好幾種方法和資料，互相對照。','一群人一起討論。','常常問自己：我的想法有沒有影響研究？','質性研究裡，研究者自己就是工具。','依照已經整理出的想法，決定下一個要訪問誰。','整體和部分來回讀，越讀越懂。','寫的是受訪者真正的經驗。','研究過程寫清楚，別人可以檢查。','幫忙整理訪談資料的電腦軟體。'];
+let V='o';
 let deck=C.map((_,i)=>i),ci=0,back=false;
 const card=()=>{const e=!deck.length,c=C[deck[ci]],b=$('card');b.className=back&&!e?'back':'';
- b.innerHTML=e?'<b>全部記住了</b><small>按「全部重來」再複習一輪</small>':back?`<span>${c[2]}</span><small>${c[0]}</small>`:`<b>${c[0]}</b><small>${c[1]}<br>點一下翻面</small>`;
+ b.innerHTML=e?'<b>全部記住了</b><small>按「全部重來」再複習一輪</small>':back?`${V==='e'?`<span>${CE[deck[ci]]}</span>`:`<span>${c[2]}</span>`+(V==='c'?`<span class="cE">簡單說：${CE[deck[ci]]}</span>`:'')}<small>${c[0]}</small>`:`<b>${c[0]}</b><small>${c[1]}<br>點一下翻面</small>`;
  $('cstat').textContent=e?`${C.length} 張全部完成`:`牌組第 ${ci+1} / ${deck.length} 張，已記住 ${C.length-deck.length} 張`;['card','cprev','cnext','cknow'].forEach(i=>$(i).disabled=e)};
 $('card').onclick=()=>{back=!back;card()};
 const mv=d=>{ci=(ci+d+deck.length)%deck.length;back=false;card()};$('cprev').onclick=()=>mv(-1);$('cnext').onclick=()=>mv(1);
@@ -369,10 +437,34 @@ const Q=[
 ['請受訪者核對研究結果是否符合其經驗，主要提升哪一項嚴謹度？',['運用性','一致性','真實性','中立性'],2,'真實性關心成果能否真實反映受訪者的親身經驗。'],
 ['量性研究的「信度」，對應質性研究的哪一項指標？',['一致性（Auditability）','真實性（Credibility）','運用性（Fittingness）','中立性（Confirmability）'],0,'一致性檢視研究過程是否留下可供審核的清晰路徑。']];
 let A=load('qual-quiz',{});
-const quiz=()=>{$('ql').innerHTML=Q.map((q,i)=>{const a=A[i],d=a!=null;return `<li><h3>${i+1}. ${q[0]}</h3><div class="o">${q[1].map((o,k)=>`<button data-q="${i}" data-k="${k}" ${d?'disabled':''} class="${d?(k===q[2]?'r':k===a?'w':''):''}">${o}${d&&k===q[2]?'　✓ 正解':d&&k===a?'　✗ 你的答案':''}</button>`).join('')}</div>${d?`<p class="ex"><b class="${a===q[2]?'ok':'no'}">${a===q[2]?'答對了。':'再想想。'}</b>${q[3]}</p>`:''}</li>`}).join('');
+const quiz=()=>{$('ql').innerHTML=Q.map((q,i)=>{const a=A[i],d=a!=null;return `<li><h3>${i+1}. ${q[0]}</h3><button class="say qs" data-s="${i}" data-l="朗讀題目">朗讀題目</button><div class="o">${q[1].map((o,k)=>`<button data-q="${i}" data-k="${k}" ${d?'disabled':''} class="${d?(k===q[2]?'r':k===a?'w':''):''}">${o}${d&&k===q[2]?'　✓ 正解':d&&k===a?'　✗ 你的答案':''}</button>`).join('')}</div>${d?`<p class="ex"><b class="${a===q[2]?'ok':'no'}">${a===q[2]?'答對了。':'再想想。'}</b>${q[3]}</p>`:''}</li>`}).join('');
  const n=Object.keys(A).length,r=Q.filter((q,i)=>A[i]===q[2]).length;$('score').textContent=n<10?`已作答 ${n} / 10 題，答對 ${r} 題`:`完成！答對 ${r} / 10 題。${r>8?'概念掌握得很扎實。':r>5?'複習答錯的段落，就更完整了。':'建議從「兩大典範」重新讀起，再挑戰一次。'}`};
-$('ql').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A[b.dataset.q]=+b.dataset.k;save('qual-quiz',A);quiz();const n=$('ql').querySelector('button:not(:disabled)');n&&n.focus({preventScroll:true})});
+$('ql').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;A[b.dataset.q]=+b.dataset.k;save('qual-quiz',A);quiz();const n=$('ql').querySelector('button:not(:disabled)');n&&n.focus({preventScroll:true})});
 $('qreset').onclick=()=>{A={};save('qual-quiz',A);quiz()};quiz();
+
+// 朗讀：分句播放，避免手機與 Chrome 長文被截斷；優先選臺灣中文語音
+const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)document.body.classList.add('nosay');
+let cur=null,voice=null,rate=+load('qual-rate',1)||1;$('rate').value=String(rate);
+$('rate').addEventListener('change',e=>{rate=+e.target.value;save('qual-rate',rate)});
+const pick=()=>{try{const vs=ss.getVoices().map(v=>[v,v.lang.replace('_','-')]);voice=(vs.find(([,l])=>/zh-TW|cmn-Hant|zh-Hant/i.test(l))||vs.find(([,l])=>/^zh-HK/i.test(l))||vs.find(([,l])=>/^(zh|cmn)/i.test(l))||[])[0]||null}catch{}};
+if(ss){pick();try{ss.addEventListener('voiceschanged',pick)}catch{ss.onvoiceschanged=pick}}
+const reset=b=>{b.textContent=b.dataset.l;if(cur===b)cur=null};
+const speak=(b,t)=>{try{if(cur===b){ss.cancel();reset(b);return}if(cur)reset(cur);ss.cancel();
+ const parts=t.replace(/\s+/g,' ').split(/(?<=[。？！；：\?!])/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;
+ cur=b;b.textContent='停止朗讀';
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='zh-TW';if(voice)u.voice=voice;u.rate=rate;if(i===parts.length-1)u.onend=()=>{if(cur===b)reset(b)};u.onerror=()=>{if(cur===b)reset(b)};ss.speak(u)});
+ if(ss.paused)ss.resume()}catch{reset(b)}};
+document.querySelectorAll('.v-e').forEach(x=>x.insertAdjacentHTML('afterbegin','<button class="say" data-l="朗讀這段">朗讀這段</button>'));
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b)return;let t;
+ if(b.dataset.s!=null){const q=Q[+b.dataset.s];t=q[0]+'。'+q[1].map((o,k)=>'第'+(k+1)+'個選項，'+o+'。').join('')}
+ else{const c=b.closest('.v-e').cloneNode(true);c.querySelectorAll('.say').forEach(x=>x.remove());c.querySelectorAll('li,p,h2,h3,br,dd,dt').forEach(x=>x.after('。'));t=c.textContent.replace(/(\s*。)+/g,'。')}
+ speak(b,t)});
+addEventListener('pagehide',()=>{try{ss&&ss.cancel()}catch{}});
+
+// 版本切換
+const setV=v=>{V=v;document.body.dataset.v=v;document.querySelectorAll('#mode [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));save('qual-ver',v);try{ss&&ss.cancel();cur&&reset(cur)}catch{}back=false;card();tab()};
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setV(b.dataset.v)});
+setV(['o','e','c'].includes(load('qual-ver','o'))?load('qual-ver','o'):'o');
 }
 </script>
 </body>
